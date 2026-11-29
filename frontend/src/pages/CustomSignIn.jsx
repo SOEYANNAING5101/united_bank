@@ -144,7 +144,7 @@ const CustomSignIn = () => {
   return (
     <div className="p-2 flex flex-col items-center justify-center ">
       <div className="flex flex-col items-center justify-center mb-4 md:mb-6">
-        <div className="bg-blue-700 p-2 rounded-xl">
+        <div className="bg-blue-700 p-2 rounded-lg">
           <Landmark className="text-white" size={20} />
         </div>
 
@@ -163,7 +163,7 @@ const CustomSignIn = () => {
           onEdit={() => setAuthError("")}
         />
       ) : (
-        <div className="bg-white rounded-2xl md:p-10 shadow-md p-8">
+        <div className="bg-white rounded-2xl md:p-10 border border-gray-300 p-8">
           <div className="flex flex-col items-center justify-center mb-4 md:mb-6">
             <span className="text-base font-semibold">Secure Sign In</span>
             <span className="text-sm text-gray-600">
@@ -237,8 +237,8 @@ const CustomSignIn = () => {
               </div>
             </div>
             {/* MFA Required */}
-            <div className="bg-blue-50 p-4 rounded-lg flex items-center justify-center gap-4 mb-4 md:mb-6">
-              <div className="p-2 2 w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+            <div className="bg-blue-50 p-2 rounded-md flex items-center justify-center gap-4 mb-4 md:mb-6">
+              <div className="p-2 2 w-10 h-10 flex items-center justify-center">
                 <ShieldCheck className="text-blue-700" size={18} />
               </div>
 
@@ -251,7 +251,7 @@ const CustomSignIn = () => {
             </div>
             <button
               disabled={isSubmitting}
-              className={`bg-blue-700  w-full p-2 text-sm text-white rounded-lg mb-4 transition-all duration-300 active:scale-95 shadow-md ${
+              className={`bg-blue-700 w-full py-2 text-sm text-white rounded-md mb-4 transition-all duration-300 active:scale-95  ${
                 isSubmitting
                   ? "cursor-not-allowed scale-100"
                   : "cursor-pointer hover:bg-blue-800"
