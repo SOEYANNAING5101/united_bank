@@ -14,7 +14,7 @@ import { useNavigate } from "react-router-dom";
 import TransactionHistory from "./TransactionHistory";
 import TransferLimitModal from "./components/modal/TransferLimitModal";
 import { useState } from "react";
-import CircularProgress from "./components/chart/CircularProgess";
+import CircularProgress from "@/components/ui/CircularProgess"
 
 const DesktopAccoutDetails = ({ account }) => {
   const navigate = useNavigate();

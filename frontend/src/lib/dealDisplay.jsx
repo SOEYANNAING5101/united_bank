@@ -60,3 +60,11 @@ export function timeClause(deal){
 export function daysSince(timeStamp) {
   return Math.floor((Date.now()-new Date(timeStamp).getTime())/86400000)
 }
+
+export const money = (m) =>
+  `$${Number(m??0).toLocaleString('en-US',{
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  })}`;
+
+

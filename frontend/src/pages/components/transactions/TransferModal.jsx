@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { X, AlertCircle } from "lucide-react";
-import { useAuth } from "@clerk/clerk-react";
+
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import TransactionReview from "./TransactionReview";

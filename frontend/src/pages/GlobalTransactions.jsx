@@ -2,7 +2,7 @@
 import { useLocation, Link } from "react-router-dom";
 import TransactionHistory from "./TransactionHistory";
 import { ArrowLeft } from "lucide-react";
-import CustomDropdown from "./components/dropdown/CustomDropdown";
+import CustomDropdown from "@/components/ui/CustomDropdown";
 import { useState } from "react";
 const GlobalTransactions = () => {
   const location = useLocation();

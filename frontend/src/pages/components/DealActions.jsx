@@ -8,7 +8,7 @@ import {
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { Check, Copy, Plus } from "lucide-react";
-import CustomDropdown2 from "./dropdown/CustomDropdown2";
+import CustomDropdown2 from "@/components/ui/CustomDropdown2";
 import { useDealAction } from "../../hooks/useDealActions";
 
 const base =

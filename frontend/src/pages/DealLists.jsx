@@ -2,7 +2,7 @@ import { useDeals } from "../hooks/useDeals";
 import { Plus, Search, Handshake } from "lucide-react";
 import DealCard from "./components/DealCard";
 import { useState } from "react";
-import CustomDropdown2 from "./components/dropdown/CustomDropdown2";
+import CustomDropdown2 from "@/components/ui/CustomDropdown2";
 import { useEffect } from "react";
 import CreateDealModal from "./components/modal/CreatDealModal";
 

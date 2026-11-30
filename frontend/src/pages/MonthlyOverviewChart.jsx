@@ -12,7 +12,7 @@ import {
 import {Loader2,BarChart3} from 'lucide-react'
 import { useQuery } from "@tanstack/react-query";
 import {useApi} from '../hooks/useApi'
-import CustomDropdown from "./components/dropdown/CustomDropdown";
+import CustomDropdown from "@/components/ui/CustomDropdown";
 
 const MonthlyOverviewChart = ({ accountList,isMock = false }) => {
   const api = useApi();
