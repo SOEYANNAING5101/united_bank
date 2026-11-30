@@ -12,7 +12,7 @@ import ContactForm from "./components/modal/ContactForm";
 import FinancialForm from "./components/modal/FinancialForm";
 import { Toaster } from "react-hot-toast";
 import { usePageState } from "../hooks/usePageState";
-import UserProfileSkeleton from "./components/skeleton/UserProfileSkeleton";
+import UserProfileSkeleton from "@/components/skeleton/UserProfileSkeleton";
 import VerificationGate from "./components/VerificationGate";
 import {useApi} from '../hooks/useApi'
 

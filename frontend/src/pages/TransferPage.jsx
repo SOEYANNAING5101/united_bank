@@ -20,14 +20,14 @@ import AccountDropDown from "./components/AccountDropdown";
 import { v4 as uuidv4 } from "uuid";
 import { usePageState } from "../hooks/usePageState";
 import VerificationGate from "./components/VerificationGate";
-import TransferPageSkeleton from "./components/skeleton/TransferPageSkeleton";
+import TransferPageSkeleton from "@/components/skeleton/TransferPageSkeleton";
 
 const TransferPage = () => {
   const api = useApi();
   const navigate = useNavigate();
   // 1. Form State
 
-  const { state, accounts, dashboardData } = usePageState();
+  const { state, accounts } = usePageState();
   const queryClient = useQueryClient();
 
   const [selectedAccountId, setSelectedAccountId] = useState("");

@@ -347,9 +347,15 @@
 
 import { useDashboard } from "../hooks/useDashboard"
 import { usePageState } from "../hooks/usePageState"
+import DashboardSkeleton from '@/components/skeleton/DashboardSkeleton'
 const Dashboard =() =>{
   const {data:dashboardData} = useDashboard()
   const {state,accounts,role} = usePageState()
+  return (
+    <div className="mt-15">
+      Dashboard
+    </div>
+  )
 
 }
 export default Dashboard
