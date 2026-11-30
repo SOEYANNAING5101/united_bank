@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   ArrowLeft,
   ArrowLeftRight,
@@ -11,12 +12,12 @@ import {
   Pencil,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import TransactionHistory from "./TransactionHistory";
-import TransferLimitModal from "./components/modal/TransferLimitModal";
-import { useState } from "react";
+import TransactionHistory from "@/components/accounts/TransactionHistory";
+import TransferLimitModal from "@/components/accounts/TransferLimitModal";
+
 import CircularProgress from "@/components/ui/CircularProgess"
 
-const DesktopAccoutDetails = ({ account }) => {
+const DesktopAccountDetails = ({ account }) => {
   const navigate = useNavigate();
   const [isLimitModalOpen, setIsLimitModalOpen] = useState(false);
   const handleModal = () => {
@@ -233,4 +234,4 @@ const DesktopAccoutDetails = ({ account }) => {
     </div>
   );
 };
-export default DesktopAccoutDetails;
+export default DesktopAccountDetails;

@@ -1,8 +1,6 @@
 import {
-  TrendingUp,
   ArrowLeft,
   ArrowLeftRight,
-  CreditCard,
   FileText,
   Settings,
   LockKeyhole,
@@ -10,10 +8,10 @@ import {
   CalendarDays,
   ReceiptText,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
-import TransactionHistory from "./TransactionHistory";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
-import TransferLimitModal from "./components/modal/TransferLimitModal";
+import TransactionHistory from "@/components/accounts/TransactionHistory";
+import TransferLimitModal from "@/components/accounts/TransferLimitModal";
 const MobileAccountDetails = ({ account }) => {
   const [isLimitModalOpen, setIsLimitModalOpen] = useState(false);
   const navigate = useNavigate();

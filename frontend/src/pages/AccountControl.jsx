@@ -1,7 +1,7 @@
-import MobileAccountControl from "./MobileAccountControl";
-import DesktopAccountControl from "./DesktopAccountControl";
+import MobileAccountControl from "@/components/accounts/MobileAccountControl";
+import DesktopAccountControl from "@/components/accounts/DesktopAccountControl";
 import AccountControlSkeleton from '@/components/skeleton/AccountControlSkeleton'
-import { usePageState } from "../hooks/usePageState";
+import { usePageState } from "@/hooks/usePageState";
 import VerificationGate from "@/components/ui/VerificationGate";
 
 const AccountControl = () => {

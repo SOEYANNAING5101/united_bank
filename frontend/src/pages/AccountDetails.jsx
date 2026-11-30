@@ -1,9 +1,9 @@
 import { useParams } from "react-router-dom";
-import DesktopAccoutDetails from "./DesktopAccountDetails";
-import MobileAccountDetails from "./MobileAccountDetails";
+import DesktopAccountDetails from "@/components/accounts/DesktopAccountDetails";
+import MobileAccountDetails from "@/components/accounts/MobileAccountDetails";
 import { useQuery } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
-import {useApi} from '../hooks/useApi'
+import {useApi} from '@/hooks/useApi'
 
 const AccountDetails = () => {
   const { account_id } = useParams();
@@ -35,7 +35,7 @@ const AccountDetails = () => {
     <div className="w-full bg-gray-100  mx-auto min-h-screen">
       <Toaster position="top-right" reverseOrder={false} className="rounded-xl p-2"/>
       <div className="hidden md:block">
-        <DesktopAccoutDetails account={account.data}/>
+        <DesktopAccountDetails account={account.data}/>
       </div>
       <div className="md:hidden">
         <MobileAccountDetails account={account.data}/>

@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { useApi } from '../hooks/useApi'
 import { Loader2, AlertCircle, ArrowRightLeft, Receipt } from "lucide-react";
+import { useApi } from '@/hooks/useApi'
 
 const generateLast12Months = () => {
   const months = [];
