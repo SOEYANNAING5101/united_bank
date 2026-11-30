@@ -1,24 +1,25 @@
 import { useEffect, useState, useRef } from "react";
 import { X, AlertCircle } from "lucide-react";
-
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import TransactionReview from "./TransactionReview";
-import TransactionReceipt from "./TransactionReceipt";
-import TransactionProcessing from "./TransactionProcessing";
-import AccountDropDown from "../AccountDropdown";
 import { v4 as uuidv4 } from "uuid";
-import StripeDepositForm from "../modal/StripeDepositForm";
+// Stripe
+import StripeDepositForm from "./StripeDepositForm";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadConnectAndInitialize } from "@stripe/connect-js";
+const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 import {
   ConnectComponentsProvider,
   ConnectAccountOnboarding,
 } from "@stripe/react-connect-js";
-import { useApi } from "../../../hooks/useApi";
+import { useApi } from "@/hooks/useApi";
+import TransactionReview from "./TransactionReview";
+import TransactionReceipt from "./TransactionReceipt";
+import TransactionProcessing from "./TransactionProcessing";
+import AccountDropDown from "./AccountDropdown";
 
-const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+
 const TransferModal = ({ isOpen, onClose, defaultAction, accountList }) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
