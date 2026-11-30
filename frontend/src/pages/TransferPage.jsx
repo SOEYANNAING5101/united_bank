@@ -12,7 +12,7 @@ import {
   ShieldBan,
 } from "lucide-react";
 import {  Link, useNavigate } from "react-router-dom";
-import { useApi } from '../hooks/useApi'
+import { useApi } from '@/hooks/useApi'
 import { useQueryClient } from "@tanstack/react-query";
 import TransactionReview from "@/components/transfers/TransactionReview";
 import TransactionReceipt from "@/components/transfers/TransactionReceipt";

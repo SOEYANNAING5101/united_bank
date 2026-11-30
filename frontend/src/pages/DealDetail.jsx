@@ -14,7 +14,7 @@ import {
   needActions,
   pharse,
   timeClause,
-} from "../lib/dealDisplay";
+} from "@/lib/dealDisplay";
 
 const DealDetail = () => {
   const [copiedId, setCopiedId] = useState(null);

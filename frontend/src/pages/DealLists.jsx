@@ -1,4 +1,4 @@
-import { useDeals } from "../hooks/useDeals";
+import { useDeals } from "@/hooks/useDeals";
 import { Plus, Search, Handshake } from "lucide-react";
 import { useState, useEffect } from "react";
 

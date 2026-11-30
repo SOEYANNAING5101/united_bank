@@ -1,6 +1,6 @@
 import { useForm, Controller } from "react-hook-form";
 import { useState } from "react";
-import { useNavigate,Link,useLocation } from "react-router-dom";
+import { useNavigate,useLocation } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,7 +16,7 @@ import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import CustomDropdown2 from "@/components/ui/CustomDropdown2";
 import { useQueryClient } from "@tanstack/react-query";
-import { useApi } from '../hooks/useApi'
+import { useApi } from '@/hooks/useApi'
 
 const OnboardingForm = () => {
   const {

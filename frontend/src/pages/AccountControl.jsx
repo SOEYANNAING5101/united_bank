@@ -6,7 +6,6 @@ import VerificationGate from "@/components/ui/VerificationGate";
 
 const AccountControl = () => {
 
-
   const {state, dashboardData, accounts } = usePageState();
 
   if (state === "LOADING") {
