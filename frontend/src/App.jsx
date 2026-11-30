@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import TransferPage from "./pages/TransferPage";
-import DashboardLayout from "./pages/DashboardLayout";
+import AppLayout from "./pages/AppLayout";
 import AccountControl from "./pages/AccountControl";
 import OpenAccount from "./pages/OpenNewAccount";
 import AccountDetails from "./pages/AccountDetails";
@@ -67,7 +67,7 @@ function App() {
           <Route
             element={
               <ProtectedRoute requireProfile>
-                <DashboardLayout />
+                <AppLayout />
               </ProtectedRoute>
             }
           >
@@ -83,7 +83,7 @@ function App() {
           <Route
           element={
               <ProtectedRoute requireAdmin>
-                <DashboardLayout />
+                <AppLayout />
               </ProtectedRoute>
             }
           >
@@ -94,7 +94,7 @@ function App() {
           <Route
             element={
               <ProtectedRoute requireProfile>
-                <DashboardLayout />
+                <AppLayout />
               </ProtectedRoute>
             }
           >

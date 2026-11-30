@@ -83,7 +83,7 @@ const Navbar = () => {
           to="/dashboard"
           className="text-2xl font-bold ml-4 text-blue-700 cursor-pointer"
         >
-          TrustBank
+         Vouch
         </Link>
 
         {/* Tab Buttons */}

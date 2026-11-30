@@ -13,6 +13,7 @@ export function useDealAction(id){
             onSuccess:()=>{
                 queryClient.invalidateQueries({queryKey:["deal",id]})
                 queryClient.invalidateQueries({queryKey:["deals"]})
+                queryClient.invalidateQueries({queryKey:["accounts"]})
                 queryClient.invalidateQueries({queryKey:["dashboard"]})
             }
     })

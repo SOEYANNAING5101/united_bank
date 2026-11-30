@@ -7,6 +7,9 @@ export function useCreateDeal(){
         mutationFn:(body)=>api('/api/deals',
             {method:'POST',body}
         ),
-        onSuccess:()=>queryClient.invalidateQueries({queryKey:['deals']})
+        onSuccess:()=>{
+            queryClient.invalidateQueries({queryKey:['deals']})
+            queryClient.invalidateQueries({queryKey:['dashboard']})
+        }
     })
 }

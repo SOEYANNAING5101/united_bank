@@ -26,13 +26,13 @@ const TransferPage = () => {
   const api = useApi();
   const navigate = useNavigate();
   // 1. Form State
-  // const { dashboardData, profileStatus, error } = useOutletContext() || {};
+
   const { state, accounts, dashboardData } = usePageState();
   const queryClient = useQueryClient();
 
   const [selectedAccountId, setSelectedAccountId] = useState("");
   const fromAccount =
-    selectedAccountId || dashboardData?.data?.accounts?.[0]?.account_id || "";
+    selectedAccountId || accounts?.[0]?.account_id || "";
 
   const [toAccount, setToAccount] = useState("");
   const [amount, setAmount] = useState("");
@@ -66,10 +66,10 @@ const TransferPage = () => {
     setSelectedAccountId("");
     setIndempotencyKey(uuidv4());
   };
-  const selectedAccount = dashboardData?.data?.accounts?.find(
+  const selectedAccount = accounts?.find(
     (acc) => acc.account_id === fromAccount,
   );
-  const internalOptions = dashboardData?.data?.accounts?.map((acc) => ({
+  const internalOptions = accounts?.map((acc) => ({
     label: `${acc.account_type.charAt(0).toUpperCase() + acc.account_type.slice(1)} Account (...${acc.account_number.slice(-4)})`,
     value: acc.account_id,
     balance:acc.balance
@@ -171,6 +171,7 @@ const TransferPage = () => {
       setTransactionDate(formattedDate);
       setStep(3);
       await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      await queryClient.invalidateQueries({ queryKey: ["accounts"] });
     } catch (err) {
       setTransferError(
         err.message || "Something went wrong during the transfer.",
@@ -335,7 +336,7 @@ const TransferPage = () => {
                   <label className=" block text-gray-500 text-xs md:text-sm font-semibold mb-2">
                     Sender Account
                   </label>
-                  {dashboardData?.data?.accounts?.map((account) => {
+                  {accounts?.map((account) => {
                     const isActive = fromAccount === account.account_id;
                     return (
                       <div

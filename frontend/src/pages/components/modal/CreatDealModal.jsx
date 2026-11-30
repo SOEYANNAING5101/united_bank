@@ -7,14 +7,14 @@ import {
   Check,
   Copy,
   ArrowRight,
-  Wallet,
   Plus,
 } from "lucide-react";
 import CustomDropdown2 from "../dropdown/CustomDropdown2";
 import { Link } from "react-router-dom";
 import { dealRef } from "../../../lib/dealDisplay";
 const CreateDealModal = ({ isOpen, onClose }) => {
-  const { data: accounts = [], isPending } = useAccounts();
+  const { data: accounts = [] } = useAccounts();
+  console.log(accounts)
   const createDeal = useCreateDeal();
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");

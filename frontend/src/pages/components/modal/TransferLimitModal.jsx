@@ -73,7 +73,7 @@ const TransferLimitModal = ({
       await queryClient.invalidateQueries({
         queryKey: ["account", account_id],
       });
-      await queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      await queryClient.invalidateQueries({ queryKey: ["accounts"] });
     } catch (error) {
       console.error("Error updaing transfer limits.", error);
       setError(error.message);
