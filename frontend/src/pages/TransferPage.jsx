@@ -19,7 +19,8 @@ import TransactionProcessing from "./components/transactions/TransactionProcessi
 import AccountDropDown from "./components/AccountDropdown";
 import { v4 as uuidv4 } from "uuid";
 import { usePageState } from "../hooks/usePageState";
-import VerificationGate from "./components/VerificationGate";
+
+import VerificationGate from "@/components/ui/VerificationGate";
 import TransferPageSkeleton from "@/components/skeleton/TransferPageSkeleton";
 
 const TransferPage = () => {

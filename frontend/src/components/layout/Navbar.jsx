@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useUser, useClerk } from "@clerk/clerk-react";
 import { useState, useEffect, useRef } from "react";
-import useProfileStatus from "../../hooks/useProfileStatus";
+import useProfileStatus from "@/hooks/useProfileStatus";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);

@@ -1,10 +1,10 @@
 import { useDeals } from "../hooks/useDeals";
 import { Plus, Search, Handshake } from "lucide-react";
-import DealCard from "./components/DealCard";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+
+import DealCard from "@/components/deals/DealCard";
+import CreateDealModal from "@/components/deals/CreateDealModal";
 import CustomDropdown2 from "@/components/ui/CustomDropdown2";
-import { useEffect } from "react";
-import CreateDealModal from "./components/modal/CreatDealModal";
 
 const ROLE_OPTIONS = [
   { label: "All Deals", value: "all" },
