@@ -62,7 +62,7 @@ const OnboardingForm = () => {
         }),
         new Promise((resolve) => setTimeout(resolve, 1200)),
       ]);
-      await queryClient.setQueryData(["profileStatus"], { isVerified: true });
+      await queryClient.invalidateQueries({queryKey:['profileStatus']})
       navigate(from?.pathname || "/dashboard", {replace:true});
     } catch (error) {
       console.error("Submission error: ", error.message);

@@ -2,21 +2,12 @@ const pool = require("../db/db");
 
 const getDashboardData = async (req, res) => {
   try {
-    const user_id = req.user.id
-    const accountDetails = await pool.query(
-      `SELECT * FROM accounts WHERE user_id = $1`,
-      [user_id],
-    );
-    const accounts = accountDetails.rows;
-    //1) Total Balance
-    let totalBalance = 0.0;
-    for (let x of accounts) {
-      totalBalance += Number(x.balance);
-    }
-
-    //2)Previous transaction list
-    const transactionResult = await pool.query(
-      `SELECT 
+    const user_id = req.user.id;
+    const n = (v) => Number(v ?? 0);
+    //Previous transaction list
+    const [transactionResult, escrowResult] = await Promise.all([
+      pool.query(
+        `SELECT 
                 t.transaction_id,
                 COALESCE(u.username, t.counterparty) AS counterparty,
                 t.amount, 
@@ -28,74 +19,40 @@ const getDashboardData = async (req, res) => {
             WHERE a.user_id = $1
             ORDER BY t.created_at DESC
             LIMIT 10`,
-      [user_id],
-    );
-    const recentTransactions = transactionResult.rows;
+        [user_id],
+      ),
+      pool.query(
+        `SELECT
+      COALESCE(SUM(amount) FILTER (WHERE seller_id=$1),0) AS incoming,
+      COALESCE(SUM(amount) FILTER (WHERE buyer_id=$1),0) AS outgoing,
+      COUNT(*) as active_count,
+      COUNT(*) FILTER(WHERE seller_id =$1) as incoming_count,
+      COUNT(*) FILTER(WHERE buyer_id =$1) as outgoing_count,
+      MIN(CASE status
+      WHEN 'FUNDED' THEN ship_by
+      WHEN 'SHIPPED' THEN deliver_by
+      WHEN 'DELIVERED' THEN auto_release_at
+      END)as next_deadline
+      FROM deals 
+      WHERE status IN ('FUNDED','SHIPPED','DELIVERED','DISPUTED') AND (seller_id =$1 OR buyer_id =$1)`,
+        [user_id],
+      ),
+    ]);
+    const e = escrowResult.rows[0];
 
-    const trendsResult = await pool.query(
-      `WITH current_month AS(
-        SELECT
-            SUM(CASE WHEN t.amount >0 THEN t.amount ELSE 0 END) as current_income,
-            SUM(CASE WHEN t.amount <0 THEN ABS(t.amount) ElSE 0 END) as current_spending
-        FROM transactions t
-        JOIN accounts a ON t.account_id =a.account_id
-        WHERE a.user_id = $1
-        AND t.transaction_type <> 'INTERNAL_TRANSFER' AND t.status<>'FAILED'
-        AND DATE_TRUNC('month',t.created_at) = DATE_TRUNC('month',CURRENT_DATE)
-        ),
-    last_month AS(
-        SELECT
-            SUM(CASE WHEN t.amount >0 THEN t.amount ELSE 0 END) as previous_income,
-            SUM(CASE WHEN t.amount <0 THEN ABS(t.amount) ELSE 0 END) as previous_spending
-        FROM transactions t
-        JOIN accounts a ON t.account_id = a.account_id
-        WHERE a.user_id =$1
-        AND t.transaction_type <> 'INTERNAL_TRANSFER' AND t.status<>'FAILED'
-        AND DATE_TRUNC('month',t.created_at) = DATE_TRUNC('month',CURRENT_DATE - INTERVAL '1 month')
-        )
-        SELECT 
-            COALESCE(c.current_income, 0) as current_income,
-            COALESCE(c.current_spending, 0) as current_spending,
-            COALESCE(l.previous_income, 0) as previous_income,
-            COALESCE(l.previous_spending, 0) as previous_spending
-        FROM current_month c
-        FULL OUTER JOIN last_month l ON TRUE;
-        `,
-      [user_id],
-    );
-    const stats = trendsResult.rows[0] || {
-      current_income: 0,
-      current_spending: 0,
-      previous_income: 0,
-      previous_spending: 0,
-    };
-
-    const calculateTrend = (current, previous) => {
-      if (Number(previous) === 0) return current > 0 ? 100 : 0;
-      return (
-        ((Number(current) - Number(previous)) / Number(previous)) *
-        100
-      ).toFixed(1);
-    };
-
-    const incomeTrend = calculateTrend(
-      stats.current_income,
-      stats.previous_income,
-    );
-    const spendingTrend = calculateTrend(
-      stats.current_spending,
-      stats.previous_spending,
-    );
     return res.status(200).json({
       message: "Dashboard Data",
       data: {
-        totalBalance: totalBalance,
-        accounts: accounts,
-        transactions: recentTransactions,
-        totalIncome: Number(stats.current_income),
-        totalSpending: Number(stats.current_spending),
-        incomeTrend: Number(incomeTrend),
-        spendingTrend: Number(spendingTrend),
+        transactions: transactionResult.rows,
+        escrow: {
+          incoming: n(e.incoming),
+          outgoing: n(e.outgoing),
+          total: n(e.incoming) + n(e.outgoing),
+          incomingCount: n(e.incoming_count),
+          outgoingCount: n(e.outgoing_count),
+          activeCount: n(e.active_count),
+          nextDeadline: e.next_deadline,
+        },
       },
     });
   } catch (error) {

@@ -9,6 +9,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery,useQueryClient } from "@tanstack/react-query";
 import {useApi} from '../hooks/useApi'
+import { useAccounts } from "../hooks/useAccounts";
 
 const OpenAccount = () => {
   const api = useApi();
@@ -17,15 +18,11 @@ const OpenAccount = () => {
   const [selectedType, setSelectedType] = useState("");
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-
-  // Checking for existing accounts
-  const { data: dashboardData, isLoading: isFetchingStatus } = useQuery({
-    queryKey: ["dashboard"],
-    queryFn: ()=>api("/api/dashboard")
-  });
+  const {data:accounts=[]} = useAccounts()
+  console.log(accounts)
 
   const ownedTypes =
-    dashboardData?.data?.accounts?.map((account) =>
+    accounts?.map((account) =>
       account.account_type.toLowerCase(),
     ) || [];
 
@@ -42,7 +39,7 @@ const OpenAccount = () => {
         method:'POST',
         body: { account_type: selectedType }
       });
-      await queryClient.invalidateQueries({queryKey:['dashboard']});
+      await queryClient.invalidateQueries({queryKey:['accounts']});
       navigate("/account-control");
     } catch (err) {
       setError(err.message);

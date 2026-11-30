@@ -1,7 +1,7 @@
 // This is the page to show the transaction lists for all the accounts.
-import { useOutletContext, useLocation, Link } from "react-router-dom";
+import { useLocation, Link } from "react-router-dom";
 import TransactionHistory from "./TransactionHistory";
-import { Filter, PiggyBank, ChevronRight, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import CustomDropdown from "./components/dropdown/CustomDropdown";
 import { useState } from "react";
 const GlobalTransactions = () => {

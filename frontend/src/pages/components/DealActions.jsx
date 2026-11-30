@@ -5,8 +5,9 @@ import {
   ACTION_ORDER,
   ACTION_UI,
 } from "../../lib/dealActions";
+import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Plus } from "lucide-react";
 import CustomDropdown2 from "./dropdown/CustomDropdown2";
 import { useDealAction } from "../../hooks/useDealActions";
 
@@ -45,7 +46,6 @@ const DealActions = ({ deal, myRole, allowedActions, accounts }) => {
     value: a.account_id,
     label: `${a.account_type.charAt(0).toUpperCase()}${a.account_type.slice(1)} Account (...${a.account_number.slice(-4)}) `,
   }));
-
   const run = async (action, body) => {
     setError("");
     try {
@@ -87,25 +87,41 @@ const DealActions = ({ deal, myRole, allowedActions, accounts }) => {
         </div>
       )}
       {/* PAY */}
-      {has("pay") && (
-        <div className="flex flex-col gap-2 mt-4">
-          <label className="text-gray-500 text-xs font-bold">Pay From</label>
-          <CustomDropdown2
-            options={accountOptions}
-            onChange={setPayAccountId}
-            value={payAccountId}
-            placeholder="Choose an account"
-          />
-          <button
-            type="button"
-            disabled={!payAccountId || dealAction.isPending}
-            onClick={() => run("pay", { buyer_account_id: payAccountId })}
-            className="flex shrink-0 items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs font-semibold text-white rounded-md cursor-pointer transition-all duration-200"
-          >
-            {dealAction.isPending ? "Paying... " : `Pay $ ${deal.amount}`}
-          </button>
-        </div>
-      )}
+      {has("pay") &&
+        (accounts.length === 0 ? (
+          <div className="flex flex-col gap-2 mt-4">
+            <Link
+              to="/open-account"
+              onClick={close}
+              className="flex items-center justify-center mt-3 gap-2 bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs font-semibold text-white rounded-md cursor-pointer transition-all duration-200"
+            >
+              <Plus size={15} />
+              <span>Open an account</span>
+            </Link>
+            <span className="text-gray-500 text-[11px] leading-relaxed max-w-xs text-start">
+              You need a active Vouch account to receive your payout when a deal
+              completes.
+            </span>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2 mt-4">
+            <label className="text-gray-500 text-xs font-bold">Pay From</label>
+            <CustomDropdown2
+              options={accountOptions}
+              onChange={setPayAccountId}
+              value={payAccountId}
+              placeholder="Choose an account"
+            />
+            <button
+              type="button"
+              disabled={!payAccountId || dealAction.isPending}
+              onClick={() => run("pay", { buyer_account_id: payAccountId })}
+              className="flex shrink-0 items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs font-semibold text-white rounded-md cursor-pointer transition-all duration-200"
+            >
+              {dealAction.isPending ? "Paying... " : `Pay $ ${deal.amount}`}
+            </button>
+          </div>
+        ))}
       {/* Ship */}
       {has("ship") && (
         <div className="mt flex flex-col mt-4 gap-2">
@@ -215,13 +231,11 @@ const DealActions = ({ deal, myRole, allowedActions, accounts }) => {
           {labelFor("cancel-request", myRole)}
         </button>
       )}
-      {allowedActions.length === 0 &&
-        !message &&
-        !canShare&&(
-          <p className="text-xs text-gray-400 text-xs mt-3">
-            Nothing to do right now.
-          </p>
-        )}
+      {allowedActions.length === 0 && !message && !canShare && (
+        <p className="text-xs text-gray-400 text-xs mt-3">
+          Nothing to do right now.
+        </p>
+      )}
       {error && (
         <div className="text-xs text-red-600 mt-3 p-2 border border-red-200 bg-red-50 rounded-md">
           {error}

@@ -5,7 +5,7 @@ const createAccount = async (req, res) => {
   try {
     const ALLOWED_TYPES = ["checking", "saving"];
 
-    const { account_type } = req.body;
+    const { account_type } = req.valid.body;
     if (!account_type) {
       return res.status(400).json({ message: "Account type is required" });
     } else if (!ALLOWED_TYPES.includes(account_type)) {
@@ -14,11 +14,11 @@ const createAccount = async (req, res) => {
     const user_id = req.user.id;
 
     const existingAccount = await pool.query(
-      `SELECT * FROM accounts WHERE user_id =$1 AND account_type=$2`,
+      `SELECT 1 FROM accounts WHERE user_id =$1 AND account_type=$2 LIMIT 1`,
       [user_id, account_type],
     );
     if (existingAccount.rows.length > 0) {
-      return res.status(400).json({
+      return res.status(404).json({
         message: `You already have an active ${account_type} account`,
       });
     }
@@ -26,13 +26,22 @@ const createAccount = async (req, res) => {
     for (let attempt = 1; attempt <= 5; attempt++) {
       try {
         newAccount = await pool.query(
-          `INSERT INTO accounts (user_id,account_number,account_type,balance)
-                    VALUES($1,$2,$3,0.0)
-                    RETURNING account_id,user_id,account_number,account_type,balance,created_at`,
+          `
+          INSERT INTO accounts (user_id,account_number,account_type,balance)
+          VALUES($1,$2,$3,0.0)
+          RETURNING account_id,user_id,account_number,account_type,balance,created_at`,
           [user_id, generateAccountNumber(), account_type],
         );
         break;
       } catch (err) {
+        if (
+          err.code === "23505" &&
+          err.constraint === "account_user_type_unique"
+        ) {
+          return res
+            .status(409)
+            .json({ message: `You already have a ${account_type} account` });
+        }
         const numberTaken =
           err.code === "23505" && err.constraint === "account_number_unique";
         if (!numberTaken || attempt === 5) throw err;
@@ -43,8 +52,10 @@ const createAccount = async (req, res) => {
       account: newAccount.rows[0],
     });
   } catch (error) {
-    console.error("Create account error: ",error.message)
-    return res.status(500).json({ message: "Could not create the account. Please try again." });
+    console.error("Create account error: ", error.message);
+    return res
+      .status(500)
+      .json({ message: "Could not create the account. Please try again." });
   }
 };
 
@@ -57,16 +68,16 @@ const generateAccountNumber = () => {
 //Get Account Owner
 const getAccountOwner = async (req, res) => {
   try {
-    const { account_number } = req.params;
+    const { account_number } = req.valid.params;
     const userCheck = await pool.query(
       `SELECT u.username
             FROM accounts a 
             JOIN users u ON a.user_id = u.user_id
-            WHERE a.account_number = $1 and a.account_type<>'escrow'`,
+            WHERE a.account_number = $1 AND a.account_type<>'escrow' AND a.status='ACTIVE'`,
       [account_number],
     );
     if (userCheck.rows.length === 0) {
-      return res.status(400).json({ message: "Account not found" });
+      return res.status(404).json({ message: "Account not found" });
     }
     const name = userCheck.rows[0].username;
     const maskedName =
@@ -89,11 +100,11 @@ const getAccountOwner = async (req, res) => {
 // get account data based on the account_id
 const getAccountDetails = async (req, res) => {
   try {
-    const { account_id } = req.params;
+    const { account_id } = req.valid.params;
     const user_id = req.user.id;
     const query = `
     SELECT 
-    a.*,
+    a.account_type,a.account_id,a.balance,a.txn_limit_per_transfer,a.daily_transfer_limit,a.monthly_transfer_limit,a.account_number,a.status,a.currency,a.created_at,
     COALESCE(
     (SELECT SUM(ABS(amount))
     FROM transactions
@@ -127,8 +138,8 @@ const getAccountDetails = async (req, res) => {
   } catch (err) {
     console.error("Error fetching account details.", err.message);
     return res
-      .status(404)
-      .json({ message: "Server error fetching acccount details." });
+      .status(500)
+      .json({ message: "Server error fetching account details." });
   }
 };
 
@@ -136,10 +147,10 @@ const getAccountDetails = async (req, res) => {
 const getTransactionHistory = async (req, res) => {
   try {
     const user_id = req.user.id;
-    const { account_id } = req.params;
-    const { month, page = 1, filter = "all" } = req.query;
+    const { account_id } = req.valid.params;
+    const { month, page, filter } = req.valid.query;
     const limit = 10;
-    const offset = (Number(page) - 1) * 10;
+    const offset = (page - 1) * limit;
     let queryStr = `
     SELECT
       t.transaction_id,
@@ -156,7 +167,7 @@ const getTransactionHistory = async (req, res) => {
     let queryParams = [];
     let paramCount = 1;
     if (account_id === "all") {
-      queryStr += ` WHERE a.user_id= $${paramCount++} AND TO_CHAR(t.created_at, 'YYYY-MM') = $${paramCount++}`;
+      queryStr += ` WHERE a.user_id= $${paramCount++} AND TO_CHAR(t.created_at AT TIME ZONE 'Asia/Singapore', 'YYYY-MM') = $${paramCount++}`;
       queryParams.push(user_id, month);
     } else {
       const accCheck = await pool.query(
@@ -168,8 +179,8 @@ const getTransactionHistory = async (req, res) => {
           .status(404)
           .json({ message: "Account not found or access denied" });
       }
-      queryStr += ` WHERE t.account_id= $${paramCount++} AND TO_CHAR(t.created_at, 'YYYY-MM') = $${paramCount++}`;
-      queryParams.push(account_id, month);
+      queryStr += ` WHERE t.account_id= $${paramCount++} AND a.user_id = $${paramCount++} AND TO_CHAR(t.created_at AT TIME ZONE 'Asia/Singapore, 'YYYY-MM') = $${paramCount++}`;
+      queryParams.push(account_id, user_id, month);
     }
     if (filter == "money_in") {
       queryStr += ` AND t.amount > 0 `;
@@ -183,7 +194,7 @@ const getTransactionHistory = async (req, res) => {
     return res.status(200).json({
       message: "History fetched successfully!",
       transactions: result.rows,
-      nextPage: result.rows.length === limit ? Number(page) + 1 : null,
+      nextPage: result.rows.length === limit ? page + 1 : null,
     });
   } catch (error) {
     console.error("History error", error.message);
@@ -192,53 +203,62 @@ const getTransactionHistory = async (req, res) => {
 };
 
 const updateAccountDetails = async (req, res) => {
-  const { account_id } = req.params;
+  const { account_id } = req.valid.params;
   const user_id = req.user.id;
 
-  const { txn_limit_per_transfer, daily_transfer_limit, monthly_transfer_limit } = req.body;
-  const perTxn = Number(txn_limit_per_transfer);
-  const daily = Number(daily_transfer_limit);
-  const monthly = Number(monthly_transfer_limit);
-  if (perTxn <= 0 || daily <= 0 || monthly <= 0) {
-    return res
-      .status(400)
-      .json({ message: "Limits must be greater than $0.00." });
-  }
-  if (perTxn > daily) {
-    return res
-      .status(400)
-      .json({ message: "Per-transfer limit cannot exceed the Daily Limit" });
-  }
-  if (daily > monthly) {
-    return res
-      .status(400)
-      .json({ message: "Daily limit cannot exceed the Monthly Limit" });
-  }
+  const {
+    txn_limit_per_transfer: perTxnCents,
+    daily_transfer_limit: dailyCents,
+    monthly_transfer_limit: monthlyCents,
+  } = req.valid.body;
+
+  const perTxn = (perTxnCents / 100).toFixed(2);
+  const daily = (dailyCents / 100).toFixed(2);
+  const monthly = (monthlyCents / 100).toFixed(2);
+
   try {
     const updateAccounts = await pool.query(
       `UPDATE accounts
-    SET 
+        SET 
       txn_limit_per_transfer =$1,
       daily_transfer_limit = $2,
-      monthly_transfer_limit = $3
+      monthly_transfer_limit = $3,
+      updated_at = NOW()
     WHERE account_id = $4 AND user_id = $5
-    RETURNING *
+    RETURNING account_id, txn_limit_per_transfer,daily_transfer_limit, monthly_transfer_limit
     `,
       [perTxn, daily, monthly, account_id, user_id],
     );
     if (updateAccounts.rows.length === 0) {
       return res
         .status(404)
-        .json({ message: "Error updating account details" });
+        .json({ message: "Account not found." });
     }
     res.status(200).json({
       message: "Transfer limits updated successfully.",
       data: updateAccounts.rows[0],
     });
   } catch (error) {
+    console.error("Update limits error: ", error.message);
     return res
-      .status(404)
-      .json({ message: "Error updating account details", error });
+      .status(500)
+      .json({ message: "Could not update transfer limits" });
+  }
+};
+const getAccounts = async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT account_id,account_number,account_type,balance,status,created_at
+      FROM accounts
+      WHERE user_id =$1 and account_type<>'escrow'
+      ORDER BY created_at ASC
+      `,
+      [req.user.id],
+    );
+    return res.status(200).json({ accounts: rows });
+  } catch (err) {
+    console.error("Fetch accounts error:", error.message);
+    return res.status(500).json({ message: "Server error fetching accounts." });
   }
 };
 
@@ -248,4 +268,5 @@ module.exports = {
   getTransactionHistory,
   getAccountDetails,
   updateAccountDetails,
+  getAccounts,
 };

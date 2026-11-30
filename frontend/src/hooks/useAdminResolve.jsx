@@ -9,6 +9,7 @@ export function useAdminResolve(deal_id){
         onSuccess: ()=>{
             queryCleint.invalidateQueries({queryKey:["disputes"]})
             queryCleint.invalidateQueries({queryKey:["deals"]})
+            queryCleint.invalidateQueries({queryKey:["accounts"]})
             queryCleint.invalidateQueries({queryKey:["deal",deal_id]})
         }
     })

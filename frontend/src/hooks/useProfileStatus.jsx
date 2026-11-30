@@ -3,7 +3,7 @@ import { useAuth } from "@clerk/clerk-react";
 import { useApi } from './useApi'
 
 
-const useProfileStatus = () => {
+export function useProfileStatus (){
   const api = useApi();
   const {isLoaded,isSignedIn} = useAuth()
 

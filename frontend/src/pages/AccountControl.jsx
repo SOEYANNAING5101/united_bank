@@ -1,16 +1,14 @@
-import { useState } from "react";
-import { useOutletContext, Link } from "react-router-dom";
 import MobileAccountControl from "./MobileAccountControl";
 import DesktopAccountControl from "./DesktopAccountControl";
 import AccountControlSkeleton from "./components/skeleton/AccountControlSkeleton";
-import { ShieldAlert, LockKeyholeOpen, ShieldBan } from "lucide-react";
 import { usePageState } from "../hooks/usePageState";
 import VerificationGate from "./components/VerificationGate";
 
 const AccountControl = () => {
-  // const { dashboardData, profileStatus, isLoading } = useOutletContext() || {};
+
 
   const { state, dashboardData, accounts } = usePageState();
+  console.log(state)
 
   if (state === "LOADING") {
     return <AccountControlSkeleton />;
