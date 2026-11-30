@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { daysSince } from "../../lib/dealDisplay";
-import { useAdminResolve} from '../../hooks/useAdminResolve'
+import { daysSince } from "@/lib/dealDisplay";
+import { useAdminResolve} from '@/hooks/useAdminResolve'
 const AdminActions = ({ deal }) => {
   const resolve =  useAdminResolve(deal.deal_id)
   const days = daysSince(deal.updated_at);

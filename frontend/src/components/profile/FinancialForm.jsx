@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import toast from "react-hot-toast";
 import { useQueryClient } from "@tanstack/react-query";
-import { useApi } from "../../../hooks/useApi";
+import { useApi } from "@/hooks/useApi";
 const FinancialForm = ({ profileData, onClose }) => {
   const queryClient = useQueryClient();
 
