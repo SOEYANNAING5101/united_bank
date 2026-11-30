@@ -1,6 +1,6 @@
 import { useAuth } from "@clerk/clerk-react";
 import { Navigate, useLocation } from "react-router-dom";
-import useProfileStatus from "../../hooks/useProfileStatus";
+import useProfileStatus from "@/hooks/useProfileStatus";
 
 const Spinner = () => (
   <div className="flex justify-center items-center min-h-screen bg-gray-50">

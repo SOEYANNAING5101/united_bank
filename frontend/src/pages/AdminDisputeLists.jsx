@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { dealRef, daysSince } from "../lib/dealDisplay";
-import { useDisputes } from "../hooks/useDisputes";
+import { dealRef, daysSince } from "@/lib/dealDisplay";
+import { useDisputes } from "@/hooks/useDisputes";
 import { Copy, Dot, MoveRight, ArrowRight } from "lucide-react";
 const AdminDisputeLists = () => {
   const { data: disputes, isLoading, isError } = useDisputes();

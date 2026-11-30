@@ -5,7 +5,7 @@ import {
   needActions,
   pharse,
   timeClause,
-} from "../../lib/dealDisplay";
+} from "@/lib/dealDisplay";
 import {Link} from 'react-router-dom'
 import {Dot}  from 'lucide-react'
 const DealCard = ({ deal }) => {

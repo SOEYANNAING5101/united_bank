@@ -2,7 +2,7 @@ import { X, Pencil, CircleAlert, TriangleAlert } from "lucide-react";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { useApi } from "../../../hooks/useApi";
+import { useApi } from "@/hooks/useApi";
 const TransferLimitModal = ({
   isOpen,
   onClose,

@@ -1,9 +1,7 @@
-import { useState, useEffect } from "react";
 import {
   Landmark,
   PiggyBank,
   LockKeyhole,
-  Send,
   Loader2,
   AlertCircle,
 } from "lucide-react";

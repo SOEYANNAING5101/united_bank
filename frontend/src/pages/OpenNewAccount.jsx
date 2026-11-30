@@ -7,9 +7,9 @@ import {
   ArrowLeft,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useQuery,useQueryClient } from "@tanstack/react-query";
-import {useApi} from '../hooks/useApi'
-import { useAccounts } from "../hooks/useAccounts";
+import { useQueryClient } from "@tanstack/react-query";
+import {useApi} from '@/hooks/useApi'
+import { useAccounts } from "@/hooks/useAccounts";
 
 const OpenAccount = () => {
   const api = useApi();

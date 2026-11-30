@@ -1,4 +1,5 @@
 import  { useState, useEffect, useRef } from "react";
+import { v4 as uuidv4 } from "uuid";
 import {
   CheckCircle,
   AlertCircle,
@@ -11,23 +12,22 @@ import {
   ShieldBan,
 } from "lucide-react";
 import {  Link, useNavigate } from "react-router-dom";
-import { useApi } from '../hooks/useApi'
+import { useApi } from '@/hooks/useApi'
 import { useQueryClient } from "@tanstack/react-query";
-import TransactionReview from "./components/transactions/TransactionReview";
-import TransactionReceipt from "./components/transactions/TransactionReceipt";
-import TransactionProcessing from "./components/transactions/TransactionProcessing";
-import AccountDropDown from "./components/AccountDropdown";
-import { v4 as uuidv4 } from "uuid";
-import { usePageState } from "../hooks/usePageState";
-import VerificationGate from "./components/VerificationGate";
-import TransferPageSkeleton from "./components/skeleton/TransferPageSkeleton";
+import TransactionReview from "@/components/transfers/TransactionReview";
+import TransactionReceipt from "@/components/transfers/TransactionReceipt";
+import TransactionProcessing from "@/components/transfers/TransactionProcessing";
+import AccountDropDown from "@/components/transfers/AccountDropdown";
+import { usePageState } from "@/hooks/usePageState";
+import VerificationGate from "@/components/ui/VerificationGate";
+import TransferPageSkeleton from "@/components/skeleton/TransferPageSkeleton";
 
 const TransferPage = () => {
   const api = useApi();
   const navigate = useNavigate();
   // 1. Form State
 
-  const { state, accounts, dashboardData } = usePageState();
+  const { state, accounts } = usePageState();
   const queryClient = useQueryClient();
 
   const [selectedAccountId, setSelectedAccountId] = useState("");

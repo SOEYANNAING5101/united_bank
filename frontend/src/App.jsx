@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import TransferPage from "./pages/TransferPage";
-import AppLayout from "./pages/AppLayout";
+import AppLayout from "@/components/layout/AppLayout";
 import AccountControl from "./pages/AccountControl";
 import OpenAccount from "./pages/OpenNewAccount";
 import AccountDetails from "./pages/AccountDetails";
@@ -14,7 +14,7 @@ import UserProfilePage from "./pages/UserProfile";
 import DealLists from './pages/DealLists'
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
-import ProtectedRoute from "./pages/components/ProtectedRoute";
+import ProtectedRoute from "@/components/auth/ProtectedRoute"
 import DealDetail from './pages/DealDetail'
 import AdminDisputeLists from './pages/AdminDisputeLists'
 

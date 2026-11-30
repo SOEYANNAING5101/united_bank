@@ -1,5 +1,5 @@
-import Navbar from "./components/Navbar";
-import BottomNav from "./BottomNavBar";
+import Navbar from "@/components/layout/Navbar";
+import BottomNav from "@/components/layout/BottomNavBar";
 import { Outlet } from 'react-router-dom'
 
 const AppLayout = () => {

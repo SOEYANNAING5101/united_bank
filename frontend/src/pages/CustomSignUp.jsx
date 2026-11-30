@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate, Link,useLocation } from "react-router-dom";
 import { useSignUp, useAuth } from "@clerk/clerk-react";
-import  OtpVerification  from "./components/OtpVerification";
+import  OtpVerification  from "@/components/auth/OtpVerification";
 import {
   ShieldCheck,
   Shield,

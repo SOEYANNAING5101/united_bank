@@ -1,19 +1,20 @@
-import { useDeal } from "../hooks/useDeal";
 import { useParams, Link } from "react-router-dom";
-import { ChevronLeft, Copy, Dot, Check } from "lucide-react";
-import { EVENT_LABEL } from "../lib/dealActions";
-import { useAccounts } from "../hooks/useAccounts";
-import DealActions from "./components/DealActions";
-import AdminActions from "./components/AdminActions";
-import { daysSince } from "../lib/dealDisplay";
 import { useState } from "react";
+import { ChevronLeft, Copy, Dot, Check } from "lucide-react";
+import { EVENT_LABEL } from "@/lib/dealActions";
+import { useAccounts } from "@/hooks/useAccounts";
+import AdminActions from "@/components/admin/AdminActions";
+import { daysSince } from "@/lib/dealDisplay";
+import DealActions from "@/components/deals/DealActions";
+import { useDeal } from "@/hooks/useDeal";
+
 import {
   dealRef,
   createdDate,
   needActions,
   pharse,
   timeClause,
-} from "../lib/dealDisplay";
+} from "@/lib/dealDisplay";
 
 const DealDetail = () => {
   const [copiedId, setCopiedId] = useState(null);

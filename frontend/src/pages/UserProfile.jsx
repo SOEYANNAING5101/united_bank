@@ -5,16 +5,16 @@ import {
   ChartCandlestick,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { Toaster } from "react-hot-toast";
 import { useAuth, useUser } from "@clerk/clerk-react";
 import { useState, useRef } from "react";
-import UserBaseModal from "./components/modal/UserBaseModal";
-import ContactForm from "./components/modal/ContactForm";
-import FinancialForm from "./components/modal/FinancialForm";
-import { Toaster } from "react-hot-toast";
-import { usePageState } from "../hooks/usePageState";
-import UserProfileSkeleton from "./components/skeleton/UserProfileSkeleton";
-import VerificationGate from "./components/VerificationGate";
-import {useApi} from '../hooks/useApi'
+import UserBaseModal from "@/components/profile/UserBaseModal";
+import ContactForm from "@/components/profile/ContactForm";
+import FinancialForm from "@/components/profile/FinancialForm";
+import { usePageState } from "@/hooks/usePageState";
+import UserProfileSkeleton from "@/components/skeleton/UserProfileSkeleton";
+import VerificationGate from "@/components/ui/VerificationGate";
+import {useApi} from '@/hooks/useApi'
 
 const UserProfilePage = () => {
   const { state } = usePageState();
@@ -34,7 +34,6 @@ export default UserProfilePage;
 
 const UserProfileRealLayout = () => {
   const api = useApi();
-  const { getToken } = useAuth();
   const { user } = useUser();
   //   Profile Pic
   const fileInputRef = useRef(null);

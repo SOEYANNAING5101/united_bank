@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { useAccounts } from "../../../hooks/useAccounts";
-import { useCreateDeal } from "../../../hooks/useCreateDeals";
+import { Link } from "react-router-dom";
 import {
   X,
   ShieldCheck,
@@ -9,12 +8,13 @@ import {
   ArrowRight,
   Plus,
 } from "lucide-react";
-import CustomDropdown2 from "../dropdown/CustomDropdown2";
-import { Link } from "react-router-dom";
-import { dealRef } from "../../../lib/dealDisplay";
+
+import CustomDropdown2 from "@/components/ui/CustomDropdown2";
+import { dealRef } from "@/lib/dealDisplay";
+import { useAccounts } from "@/hooks/useAccounts";
+import { useCreateDeal } from "@/hooks/useCreateDeals";
 const CreateDealModal = ({ isOpen, onClose }) => {
   const { data: accounts = [] } = useAccounts();
-  console.log(accounts)
   const createDeal = useCreateDeal();
   const [title, setTitle] = useState("");
   const [amount, setAmount] = useState("");
