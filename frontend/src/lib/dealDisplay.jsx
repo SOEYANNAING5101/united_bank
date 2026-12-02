@@ -67,4 +67,13 @@ export const money = (m) =>
     maximumFractionDigits:2
   })}`;
 
+export const daysUntil = (iso) =>{
+  if (!iso) return null;
+  const days = Math.ceil((new Date(iso).getTime()-Date.now())/86400000);
+  if (days<0) return "overdue";
+  if (days == 0) return "today";
+  if (days == 1) return "tomorrow";
+  return `in ${days} days`;
+}
+
 

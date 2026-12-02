@@ -1,5 +1,5 @@
 import { Lock, Dot } from "lucide-react";
-import { money } from "@/lib/dealDisplay";
+import { money, daysUntil } from "@/lib/dealDisplay";
 
 const EscrowPanel = ({ escrow }) => {
   const {
@@ -11,14 +11,6 @@ const EscrowPanel = ({ escrow }) => {
     outgoingCount,
     total,
   } = escrow || {};
-  const daysUntil = (iso) => {
-    const ms = new Date(iso).getTime() - Date.now();
-    const days = Math.ceil(ms / 86400000);
-    if (days < 0) return "overdue";
-    if (days == 0) return "today";
-    if (days == 1) return "tomorrow";
-    return `in ${days} days`;
-  };
   const inPct = total > 0 ? (incoming / total) * 100 : 0;
   return (
     <div className="h-full px-6 py-5 rounded-lg bg-slate-900">

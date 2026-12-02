@@ -362,6 +362,7 @@ const Dashboard = () => {
   if (state === "LOADING" || isLoading) return <DashboardSkeleton />;
   if (state === "UNVERIFIED") return <div>Setupchecklist</div>;
   if (state === "EMPTY") return <div>Dashboard no account</div>;
+  console.log(dashboardData.data.needsYou)
 
   // Calculate the time of the day
   const today = new Date();
@@ -401,8 +402,9 @@ const Dashboard = () => {
           <BalancePanel accounts={accounts} />
         </div>
       </div>
+
       {/* Deal section */}
-      <DealsSection />
+      <DealsSection dealStats={dashboardData?.data?.dealStats} needsYou={dashboardData?.data?.needsYou}/>
       <div className="mt-4 grid grid-cols-1 lg:grid-cols-5 gap-4">
         <div className="lg:col-span-3"><RecentActivity /></div>
         <div className="lg:col-span-2 block border border-gray-300 bg-white rounded-lg px-6 py-5 flex flex-col">
