@@ -179,7 +179,7 @@ const getTransactionHistory = async (req, res) => {
           .status(404)
           .json({ message: "Account not found or access denied" });
       }
-      queryStr += ` WHERE t.account_id= $${paramCount++} AND a.user_id = $${paramCount++} AND TO_CHAR(t.created_at AT TIME ZONE 'Asia/Singapore, 'YYYY-MM') = $${paramCount++}`;
+      queryStr += ` WHERE t.account_id= $${paramCount++} AND a.user_id = $${paramCount++} AND TO_CHAR(t.created_at AT TIME ZONE 'Asia/Singapore', 'YYYY-MM') = $${paramCount++}`;
       queryParams.push(account_id, user_id, month);
     }
     if (filter == "money_in") {
@@ -257,7 +257,7 @@ const getAccounts = async (req, res) => {
     );
     return res.status(200).json({ accounts: rows });
   } catch (err) {
-    console.error("Fetch accounts error:", error.message);
+    console.error("Fetch accounts error:", err.message);
     return res.status(500).json({ message: "Server error fetching accounts." });
   }
 };
