@@ -11,13 +11,12 @@ import CustomSignIn from "./pages/CustomSignIn";
 import CustomSignUp from "./pages/CustomSignUp";
 import OnboardingForm from "./pages/OnboardingForm";
 import UserProfilePage from "./pages/UserProfile";
-import DealLists from './pages/DealLists'
+import DealLists from "./pages/DealLists";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 import { Analytics } from "@vercel/analytics/react";
-import ProtectedRoute from "@/components/auth/ProtectedRoute"
-import DealDetail from './pages/DealDetail'
-import AdminDisputeLists from './pages/AdminDisputeLists'
-
+import ProtectedRoute from "@/components/auth/ProtectedRoute";
+import DealDetail from "./pages/DealDetail";
+import AdminDisputeLists from "./pages/AdminDisputeLists";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -66,7 +65,7 @@ function App() {
           {/* Signed in + unverified*/}
           <Route
             element={
-              <ProtectedRoute requireProfile>
+              <ProtectedRoute >
                 <AppLayout />
               </ProtectedRoute>
             }
@@ -75,19 +74,19 @@ function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="transfer" element={<TransferPage />} />
             <Route path="deals" element={<DealLists />} />
-            
+
             <Route path="deals/:id" element={<DealDetail />} />
             <Route path="account-control" element={<AccountControl />} />
             <Route path="user-profile" element={<UserProfilePage />} />
           </Route>
           <Route
-          element={
+            element={
               <ProtectedRoute requireAdmin>
                 <AppLayout />
               </ProtectedRoute>
             }
           >
-<Route path="dispute-lists" element={<AdminDisputeLists />} />
+            <Route path="dispute-lists" element={<AdminDisputeLists />} />
           </Route>
 
           {/* Sign in  + verified */}
