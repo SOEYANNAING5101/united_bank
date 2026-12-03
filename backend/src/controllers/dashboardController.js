@@ -5,7 +5,7 @@ const getDashboardData = async (req, res) => {
     const user_id = req.user.id;
     const n = (v) => Number(v ?? 0);
     //Previous transaction list
-    const [transactionResult, escrowResult] = await Promise.all([
+    const [transactionResult, escrowResult, statsResult,needsYouResult] = await Promise.all([
       pool.query(
         `SELECT 
                 t.transaction_id,
@@ -37,8 +37,44 @@ const getDashboardData = async (req, res) => {
       WHERE status IN ('FUNDED','SHIPPED','DELIVERED','DISPUTED') AND (seller_id =$1 OR buyer_id =$1)`,
         [user_id],
       ),
+      pool.query(
+        `SELECT
+        COUNT(*) FILTER (WHERE status IN ('FUNDED','SHIPPED','DELIVERED')) AS active,
+        COALESCE(SUM(amount) FILTER (WHERE status IN ('FUNDED','SHIPPED','DELIVERED')),0) as active_amount,
+        COUNT(*) FILTER (WHERE status ='CREATED') AS awaiting_payment,
+        COALESCE(SUM(amount) FILTER (WHERE status ='CREATED'),0) as awaiting_amount,
+        COUNT(*) FILTER (WHERE status ='RELEASED') AS completed,
+        COALESCE(SUM(amount) FILTER (WHERE status ='RELEASED'),0) as completed_amount,
+        COUNT(*) FILTER (WHERE status ='DISPUTED') AS disputed,
+        COALESCE(SUM(amount) FILTER (WHERE status ='DISPUTED'),0) as disputed_amount
+        FROM deals
+        WHERE seller_id =$1 OR buyer_id=$1`,
+        [user_id],
+      ),
+      pool.query(
+        `SELECT d.deal_id,d.title,d.amount,d.status,
+          CASE d.status
+            WHEN 'FUNDED' THEN d.ship_by
+            WHEN 'SHIPPED' THEN d.deliver_by
+            WHEN 'DELIVERED' THEN d.auto_release_at
+          END AS due_at,
+          CASE
+            WHEN d.seller_id=$1 AND d.status='SHIPPED' AND d.cancel_requested THEN 'CANCEL_REQUEST'
+            WHEN d.seller_id=$1 AND d.status='FUNDED' THEN 'SHIP'
+            WHEN d.seller_id=$1 AND d.status='SHIPPED' THEN 'DELIVER'
+            WHEN d.buyer_id=$1 AND d.status='DELIVERED' THEN 'RELEASE'
+          END AS action,
+          CASE WHEN d.buyer_id=$1 THEN 'BUYER' ELSE 'SELLER' END AS my_role
+        FROM deals d
+        WHERE (d.buyer_id =$1 AND d.status='DELIVERED')
+          OR (d.seller_id=$1 AND d.status IN ('FUNDED','SHIPPED'))
+        ORDER BY due_at ASC NULLS LAST
+        LIMIT 3`,
+        [user_id]
+      ),
     ]);
     const e = escrowResult.rows[0];
+    const s = statsResult.rows[0];
 
     return res.status(200).json({
       message: "Dashboard Data",
@@ -53,6 +89,16 @@ const getDashboardData = async (req, res) => {
           activeCount: n(e.active_count),
           nextDeadline: e.next_deadline,
         },
+        dealStats: {
+          active: { count: n(s.active), amount: n(s.active_amount) },
+          awaitingPayment: {
+            count: n(s.awaiting_payment),
+            amount: n(s.awaiting_amount),
+          },
+          completed: { count: n(s.completed), amount: n(s.completed_amount) },
+          disputed: { count: n(s.disputed), amount: n(s.disputed_amount) },
+        },
+        needsYou:needsYouResult.rows,
       },
     });
   } catch (error) {

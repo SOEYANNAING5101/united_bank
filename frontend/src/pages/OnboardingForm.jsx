@@ -171,7 +171,7 @@ const OnboardingForm = () => {
     wealthOptions.find((w) => w.value === formData.sourceofwealth)?.label ||
     formData.sourceofwealth;
   return (
-    <div className="min-h-screen bg-blue-50 flex flex-col flex-col">
+    <div className="min-h-screen bg-gray-100 flex flex-col flex-col">
       {/* NavBar */}
       <div className="flex items-center justify-between w-full px-6 py-4 border-b border-gray-300">
         <button
@@ -180,34 +180,35 @@ const OnboardingForm = () => {
         >
           <ArrowLeft size={18}></ArrowLeft>
         </button>
-        <span className="text-xl md:text-2xl font-bold ml-4 text-blue-700">
-          TrustBank
+        <span className="hidden md:block text-xl md:text-2xl font-bold ml-4 text-blue-700">
+          Vouch
         </span>
         <div className="flex items-center justify-center gap-3">
           <span className="text-gray-700 text-xs md:text-sm">
             STEP {step} OF 4
           </span>
-          <div className="w-16 h-1.5 bg-gray-200 rounded-full overflow-hidden">
-            <div
-              className={`h-full bg-blue-700 transition-all duration-500 ${
-                step === 1 ? "w-1/3" : step === 2 ? "w-2/3" : "w-full"
-              }`}
-            ></div>
+          <div className="flex items-center gap-1.5">
+            {[1, 2, 3,4].map((n) => (
+              <span
+                key={n}
+                className={`w-5 h-1 rounded-full ${n <= step ? "bg-gray-900" : "bg-gray-200"}`}
+              ></span>
+            ))}
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-center mt-10 mb-15">
-        <div className="bg-white rounded-2xl shadow-md  max-w-[700px]">
+      <div className="flex items-center justify-center px-4 mt-10 mb-15">
+        <div className="bg-white rounded-lg border border-gray-300 w-full max-w-[500px]">
           <form onSubmit={handleSubmit(onSubmit)}>
             {step === 1 && (
               <div>
                 {/* Headers */}
                 <div className="flex flex-col md:p-10 p-8 gap-2 border-b border-gray-200">
-                  <span className="text-xl font-bold">
+                  <span className="text-xl font-bold text-gray-900">
                     Personal Verfication
                   </span>
-                  <span className="text-xs max-w-md text-gray-600">
+                  <span className="text-[11px] md:text-xs max-w-md text-gray-500">
                     Please provide your legal details exactly as they appear on
                     your government-issued identification to establish your
                     identity.
@@ -227,10 +228,10 @@ const OnboardingForm = () => {
                         onChange: () => clearErrors("firstname"),
                       })}
                       placeholder="e.g. john"
-                      className={`p-2 text-xs text-gray-600 rounded-lg focus:outline-none focus:ring-1 transition-colors duration-500 border ${
+                      className={`p-2 text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border ${
                         errors.firstname
                           ? "border-red-300 focus:ring-red-500"
-                          : "border-gray-200 focus:ring-blue-500"
+                          : "border-gray-300 focus:ring-blue-500"
                       }
                       ${firstNameValue ? "bg-blue-50" : "bg-transparent"}`}
                     ></input>
@@ -252,10 +253,10 @@ const OnboardingForm = () => {
                         onChange: () => clearErrors("lastname"),
                       })}
                       placeholder="e.g. doe"
-                      className={`p-2 text-xs text-gray-600 rounded-lg focus:outline-none focus:ring-1 transition-colors duration-500 border ${
+                      className={`p-2 text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border ${
                         errors.lastname
                           ? "border-red-300 focus:ring-red-500"
-                          : "border-gray-200 focus:ring-blue-500"
+                          : "border-gray-300 focus:ring-blue-500"
                       }
                       ${lastNameValue ? "bg-blue-50" : "bg-transparent"}`}
                     ></input>
@@ -301,10 +302,10 @@ const OnboardingForm = () => {
                         },
                       })}
                       max={maxValidDate}
-                      className={`p-2  text-xs text-gray-600 rounded-lg focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500 ${
+                      className={`p-2  text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-300 focus:ring-blue-500 ${
                         errors.dob
                           ? "border-red-300 focus:ring-red-500"
-                          : "border-gray-200 focus:ring-blue-500"
+                          : "border-gray-300 focus:ring-blue-500"
                       }
                       ${dobValue ? "bg-blue-50" : "bg-transparent"}`}
                     ></input>
@@ -322,10 +323,9 @@ const OnboardingForm = () => {
                 {/* Headers */}
                 <div className="flex flex-col md:p-10 p-8 border-b border-gray-200 gap-2 ">
                   <span className="text-xl font-bold">Contact & Residency</span>
-                  <span className="text-xs max-w-md text-gray-600">
+                  <span className="text-[11px] md:text-xs max-w-md text-gray-600">
                     To comply with global financial regulations, we require a
-                    verified physical address. This helps us secure your account
-                    and prepare your TrustBank Platinum Card for delivery.
+                    verified physical address.
                   </span>
                 </div>
 
@@ -354,12 +354,12 @@ const OnboardingForm = () => {
                       }}
                       render={({ field: { onChange, value } }) => (
                         <div
-                          className={`p-2 rounded-lg transition-colors duration-500 border border-gray-200 focus:ring-blue-500
+                          className={`p-2 rounded-md transition-colors duration-500 border border-gray-300 focus:ring-blue-500
                           [&_input]:focus:outline-none [&_input]:bg-transparent
                            ${
                              errors.phonenumber
                                ? "border-red-300 focus-within:ring-1 focus-within:ring-red-500"
-                               : "border-gray-200 focus-within:ring-1 focus-within:ring-blue-500"
+                               : "border-gray-300 focus-within:ring-1 focus-within:ring-blue-500"
                            }
                           ${value ? "bg-blue-50" : "bg-transparent"}`}
                         >
@@ -409,11 +409,11 @@ const OnboardingForm = () => {
                         onChange: () => clearErrors("streetaddress"),
                       })}
                       placeholder="e.g. 123 Financial District Way"
-                      className={`p-2 text-xs text-gray-600 rounded-lg focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500 
+                      className={`p-2 text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-300 focus:ring-blue-500 
                         ${
                           errors.streetaddress
                             ? "border-red-300 focus:ring-red-500"
-                            : "border-gray-200 focus:ring-blue-500"
+                            : "border-gray-300 focus:ring-blue-500"
                         } 
                         ${streetAddressValue ? "bg-blue-50 " : "bg-transparent"}`}
                     ></input>
@@ -426,7 +426,7 @@ const OnboardingForm = () => {
                   {/* City & State/province */}
                   <div className="flex w-full gap-4">
                     {/* City */}
-                    <div className="flex flex-col gap-1 mb-4 w-full">
+                    <div className="flex flex-col gap-1 mb-4 w-full min-w-0">
                       <label className="text-xs text-gray-600">City</label>
                       <input
                         type="text"
@@ -448,11 +448,11 @@ const OnboardingForm = () => {
                           onChange: () => clearErrors("city"),
                         })}
                         placeholder="e.g. New York"
-                        className={`w-full p-2 text-xs text-gray-600 rounded-lg focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500 
+                        className={`w-full p-2 text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-300 focus:ring-blue-500 
                           ${
                             errors.city
                               ? "border-red-300 focus:ring-red-500"
-                              : "border-gray-200 focus:ring-blue-500"
+                              : "border-gray-300 focus:ring-blue-500"
                           } 
                         ${cityValue ? "bg-blue-50" : "bg-transparent"}`}
                       ></input>
@@ -463,7 +463,7 @@ const OnboardingForm = () => {
                       )}
                     </div>
                     {/* State/Province */}
-                    <div className="flex flex-col gap-1 mb-4 w-full">
+                    <div className="flex flex-col gap-1 mb-4 w-full min-w-0">
                       <label className="text-xs text-gray-600">
                         State/Province
                       </label>
@@ -486,12 +486,12 @@ const OnboardingForm = () => {
                           onChange: () => clearErrors("stateprovince"),
                         })}
                         placeholder="e.g. NY"
-                        className={`w-full p-2 text-xs text-gray-600 rounded-lg focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500 
+                        className={`w-full p-2 text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-300 focus:ring-blue-500 
                              ${stateProvinceValue ? "bg-blue-50" : "bg-transparent"}
                              ${
                                errors.stateprovince
                                  ? "border-red-300 focus:ring-red-500"
-                                 : "border-gray-200 focus:ring-blue-500"
+                                 : "border-gray-300 focus:ring-blue-500"
                              }`}
                       ></input>
                       {errors.stateprovince && (
@@ -504,7 +504,7 @@ const OnboardingForm = () => {
                   {/* Postal & Country */}
                   <div className="flex w-full gap-4">
                     {/* Postal/Zip Code */}
-                    <div className="flex flex-col gap-1 w-full ">
+                    <div className="flex flex-col gap-1 w-full min-w-0">
                       <label className="text-xs text-gray-600">
                         Postal/Zip Code
                       </label>
@@ -523,12 +523,12 @@ const OnboardingForm = () => {
                           },
                         })}
                         placeholder="e.g. 10001"
-                        className={` p-2 text-xs text-gray-600 rounded-lg focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500 
+                        className={` p-2 text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-300 focus:ring-blue-500 
                           ${postalValue ? "bg-blue-50" : "bg-transparent"}
                           ${
                             errors.postal
                               ? "border-red-300 focus:ring-red-500"
-                              : "border-gray-200 focus:ring-blue-500"
+                              : "border-gray-300 focus:ring-blue-500"
                           }`}
                       ></input>
                       {errors.postal && (
@@ -538,7 +538,7 @@ const OnboardingForm = () => {
                       )}
                     </div>
                     {/* Country */}
-                    <div className="flex flex-col gap-1 w-full">
+                    <div className="flex flex-col gap-1 w-full min-w-0">
                       <label className="text-xs text-gray-600">Country</label>
                       <Controller
                         control={control}
@@ -572,7 +572,7 @@ const OnboardingForm = () => {
                 {/* Headers */}
                 <div className="flex flex-col md:p-10 p-8 gap-2 border-b border-gray-200 ">
                   <span className="text-xl font-bold">Financial Profile</span>
-                  <span className="text-xs max-w-md text-gray-600">
+                  <span className="text-[11px] md:text-xs max-w-md text-gray-600">
                     Tell us abit about your finances. This information is
                     encrypted and never shared.
                   </span>
@@ -656,9 +656,9 @@ const OnboardingForm = () => {
                         },
                       })}
                       placeholder="e.g. 1234"
-                      className={`p-2 text-xs text-gray-600 rounded-lg focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500 
+                      className={`p-2 text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-300 focus:ring-blue-500 
                         ${taxIdValue ? "bg-blue-50" : "bg-transparent"}
-                        ${errors.taxId ? "border-red-300 focus:ring-red-500" : "border-gray-200 focus:ring-blue-500"}`}
+                        ${errors.taxId ? "border-red-300 focus:ring-red-500" : "border-gray-300 focus:ring-blue-500"}`}
                     ></input>
                     {errors.taxId && (
                       <span className="text-[10px] text-red-600">
@@ -685,7 +685,7 @@ const OnboardingForm = () => {
                   <div className="flex flex-col md:px-10 py-4 p-8 ">
                     <div className="flex items-center relative mb-4 ">
                       <User size={20} className="mr-3" />
-                      <span className="text-base text-black font-bold">
+                      <span className="text-base text-gray-900 font-semibold">
                         Personal Details
                       </span>
                       <button
@@ -701,19 +701,19 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full ">
                         {/* Legal First Name */}
                         <div className="flex flex-col mb-4">
-                          <label className="text-xs text-gray-600">
+                          <span className="text-[11px] text-gray-500">
                             Legal First Name
-                          </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          </span>
+                          <span className="text-xs text-gray-900 font-semibold">
                             {formData.firstname}
                           </span>
                         </div>
                         {/* Date of Birth */}
                         <div className="flex flex-col mb-4">
-                          <label className="text-xs text-gray-600">
+                          <label className="text-[11px] text-gray-500">
                             Date of birth
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             {formData.dob}
                           </span>
                         </div>
@@ -722,7 +722,7 @@ const OnboardingForm = () => {
                         <label className="text-xs text-gray-600">
                           Legal Last Name
                         </label>
-                        <span className="text-sm text-gray-900 font-semibold">
+                        <span className="text-xs text-gray-900 font-semibold">
                           {formData.lastname}
                         </span>
                       </div>
@@ -733,7 +733,7 @@ const OnboardingForm = () => {
                   <div className="flex flex-col md:px-10 py-4 p-8">
                     <div className="flex items-center relative mb-4">
                       <Contact size={20} className="mr-3" />
-                      <span className="text-base text-black font-bold">
+                      <span className="text-base text-gray-900 font-semibold">
                         Contact Information
                       </span>
                       <button
@@ -749,10 +749,10 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full">
                         {/* Phone Number */}
                         <div className="flex flex-col mb-4 ">
-                          <label className="text-xs text-gray-600">
+                          <label className="text-[11px] text-gray-500">
                             Phone Number
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             {formData.phonenumber}
                           </span>
                         </div>
@@ -760,11 +760,11 @@ const OnboardingForm = () => {
                       {/* Right column */}
                       <div className="flex flex-col w-full">
                         {/* Street Address*/}
-                        <div className="flex flex-col mb-4 tracking-wider">
-                          <label className="text-xs text-gray-600">
+                        <div className="flex flex-col mb-4 ">
+                          <label className="text-[11px] text-gray-500">
                             Street Address
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             {formData.streetaddress}
                           </span>
                         </div>
@@ -774,8 +774,8 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full">
                         {/* City */}
                         <div className="flex flex-col mb-4">
-                          <label className="text-xs text-gray-600">City</label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <label className="text-[11px] text-gray-500">City</label>
+                          <span className="text-xs text-gray-900 font-semibold">
                             {formData.city}
                           </span>
                         </div>
@@ -784,10 +784,10 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full">
                         {/* State/Province */}
                         <div className="flex flex-col mb-4">
-                          <label className="text-xs text-gray-600">
+                          <label className="text-[11px] text-gray-500">
                             State/Province
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             {formData.stateprovince || "N/A"}
                           </span>
                         </div>
@@ -797,10 +797,10 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full">
                         {/* Postal Code */}
                         <div className="flex flex-col mb-4">
-                          <label className="text-xs text-gray-600">
+                          <label className="text-[11px] text-gray-500">
                             Postal/Zip Code
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             {formData.postal}
                           </span>
                         </div>
@@ -809,10 +809,10 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full">
                         {/* Country */}
                         <div className="flex flex-col mb-4">
-                          <label className="text-xs text-gray-600">
+                          <label className="text-[11px] text-gray-500">
                             Country
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             {displayCountry}
                           </span>
                         </div>
@@ -840,10 +840,10 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full">
                         {/* Phone Number */}
                         <div className="flex flex-col mb-4">
-                          <label className="text-xs text-gray-600">
+                          <label className="text-[11px] text-gray-500">
                             Employment Status
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             {displayEmployment}
                           </span>
                         </div>
@@ -852,10 +852,10 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full">
                         {/* Source of wealth*/}
                         <div className="flex flex-col mb-4">
-                          <label className="text-xs text-gray-600">
+                          <label className="text-[11px] text-gray-500">
                             Source of wealth
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             {displayWealth}
                           </span>
                         </div>
@@ -865,10 +865,10 @@ const OnboardingForm = () => {
                       <div className="flex flex-col w-full">
                         {/* Tax ID / SSN */}
                         <div className="flex flex-col mb4">
-                          <label className="text-xs text-gray-600">
+                          <label className="text-[11px] text-gray-500">
                             Tax ID / SSN
                           </label>
-                          <span className="text-sm text-gray-900 font-semibold">
+                          <span className="text-xs text-gray-900 font-semibold">
                             ****{formData.taxId}
                           </span>
                         </div>
@@ -884,9 +884,9 @@ const OnboardingForm = () => {
                 <button
                   type="button"
                   onClick={handleBack}
-                  className="left-0 px-5 py-3 bg-gray-200 hover:bg-gray-300 gap-2 rounded-xl flex items-center justify-center text-black text-sm cursor-pointer"
+                  className="flex gap-2 items-center justify-center border border-gray-300 bg-white hover:bg-gray-50 text-gray-500 rounded-md text-xs p-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-gray-500"
                 >
-                  <ArrowLeft size={18} />
+                  <ArrowLeft size={15} />
                   Back
                 </button>
               )}
@@ -894,17 +894,18 @@ const OnboardingForm = () => {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="right-0 px-5 py-3 bg-blue-700 hover:bg-blue-800 gap-2 rounded-xl flex items-center justify-center text-white text-sm cursor-pointer"
+                  className="flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs md:text-sm font-semibold text-white rounded-md cursor-pointer transition-all duration-200
+                disabled:pointer-events-none disabled:bg-gray-400"
                 >
                   Next
-                  <ArrowRight size={18} />
+                  <ArrowRight size={15} />
                 </button>
               )}
               {step === 4 && (
                 <button
                   disabled={isSubmitting}
                   type="submit"
-                  className={`right-0 px-5 py-3 bg-blue-700 gap-2 rounded-xl flex items-center justify-center text-white text-sm transition-all duration-300 active:scale-95 shadow-md  ${
+                  className={`right-0 px-5 py-3 bg-blue-700 gap-2 rounded-md flex items-center justify-center text-white text-sm transition-all duration-300 active:scale-95 shadow-md  ${
                     isSubmitting
                       ? "cursor-not-allowed scale-100 "
                       : "cursor-pointer hover:bg-blue-800"

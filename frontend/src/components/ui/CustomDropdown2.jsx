@@ -29,7 +29,7 @@ const CustomDropdown2 = ({ options, value, onChange, placeholder, error }) => {
             } 
             ${value ? "bg-blue-50 " : "bg-transparent"}`}
       >
-        <span className="truncate text-left pr-2">{selectedOption ? selectedOption.label : placeholder}</span>
+        <span className="truncate min-w-0 text-left pr-2">{selectedOption ? selectedOption.label : placeholder}</span>
         <ChevronDown
           size={18}
           className={`transition-transform shrink-0 ${isOpen ? "rotate-180" : ""}`}
@@ -38,7 +38,7 @@ const CustomDropdown2 = ({ options, value, onChange, placeholder, error }) => {
 
       {isOpen && (
         <div
-          className={`w-full absolute top-full left-0 z-60 bg-white text-xs text-gray-600 rounded-lg transition-colors border border-gray-200 max-h-48 overflow-y-auto overflow-x-hidden animate-fade-in-up duration-300 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent`}
+          className={`w-full absolute top-full left-0 z-60 bg-white text-xs text-gray-600 rounded-md transition-colors border border-gray-200 max-h-48 overflow-y-auto overflow-x-hidden animate-fade-in-up duration-300 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent`}
         >
           {options.map((opt) => (
             <button
