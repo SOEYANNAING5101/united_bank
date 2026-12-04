@@ -4,6 +4,7 @@ const { toCents, dbToCents } = require("../utils/money");
 const moveMoney = require("../services/moveMoney");
 const httpError = require("../utils/httpError");
 const { assertWithinLimits } = require("../services/limits");
+const { sendWithdrawal,isUnknownOutcome,markCompleted, markFailed} =require("../services/withdrawals")
 
 const withdrawMoney = async (req, res) => {
   const { account_id, amount: cents, description } = req.valid.body;
@@ -59,28 +60,19 @@ const withdrawMoney = async (req, res) => {
     // Stripe
     let transfer;
     try {
-      transfer = await stripe.transfers.create(
-        {
-          amount: cents,
-          currency: "sgd",
-          destination: account.stripe_connect_id,
-          description: tx.description,
-        },
-        {
-          idempotencyKey: `withdraw_${tx.transaction_id}`,
-        },
-      );
+      transfer = await sendWithdrawal({
+        transaction_id:tx.transaction_id,
+        cents,
+        destination:account.stripe_connect_id,
+        description:tx.description
+      });
     } catch (stripeError) {
       console.error(
         "Stripe transfer failed: ",
         stripeError.type,
         stripeError.message,
       );
-      const outcomeUnknown = [
-        "StripeConnectionError",
-        "StripeAPIError",
-      ].includes(stripeError.type);
-      if (outcomeUnknown) {
+      if (isUnknownOutcome(stripeError)){
         return res
           .status(202)
           .json({
@@ -88,26 +80,25 @@ const withdrawMoney = async (req, res) => {
             transaction: tx,
           });
       }
-      await client.query(
-        `WITH failed AS (
-        UPDATE transactions SET status='FAILED',updated_at=NOW()
-        WHERE transaction_id =$1 AND status='PENDING'
-        RETURNING account_id,amount 
-        )
-        UPDATE accounts a SET balance=a.balance-failed.amount, updated_at=NOW() FROM failed WHERE a.account_id = failed.account_id`,
-        [tx.transaction_id],
-      );
+      try{
+        await markFailed(tx.transaction_id)
+      } catch (dbError) {
+        console.error("Could not mark withdrawal failed:", tx.transaction_id, dbError.message);
+        return res.status(202).json({ message: "Your withdrawal is being processed.", transaction: tx });
+      }
       return res
         .status(502)
         .json({
           message: "Withdrawal failed. Your balance has been restored.",
         });
     }
-    // stripe succeed. change to completed
-    await client.query(
-      `UPDATE transactions SET status='COMPLETED',stripe_ref=$1,updated_at=NOW() WHERE transaction_id =$2`,
-      [transfer.id, tx.transaction_id],
-    );
+    try{
+      await markCompleted(tx.transaction_id,transfer.id)
+    } catch (dbError) {
+      console.error("Withdrawal sent but not recorded:", tx.transaction_id, dbError.message);
+      return res.status(202).json({ message: "Your withdrawal is being processed.", transaction: tx });
+    }
+
     return res
       .status(200)
       .json({ message: "Withdrawal successful", transaction: tx });
