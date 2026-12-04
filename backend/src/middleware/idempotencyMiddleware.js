@@ -10,7 +10,7 @@ const checkIdempotency = async (req, res, next) => {
   const userId = req.user.clerkId;
   const hash = crypto
     .createHash('sha256')
-    .update(req.originUrl+JSON.stringify(req.body))
+    .update(req.originalUrl+JSON.stringify(req.body))
     .digest('hex')
 
   const claimed = await pool.query(
