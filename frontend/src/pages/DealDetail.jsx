@@ -81,7 +81,7 @@ const DealDetail = () => {
         : pharse(deal.status, myRole);
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-4 pb-20 mt-15 flex flex-col gap-2">
+    <div className="w-full max-w-7xl mx-auto p-4 pb-20 mt-15 flex flex-col gap-2">
       <Link
         className="text-gray-500 text-sm font-semibold flex items-center gap-1 cursor-pointer hover:text-gray-600 transition-all duration-200"
         to={isAdmin ? "/dispute-lists" : "/deals"}
