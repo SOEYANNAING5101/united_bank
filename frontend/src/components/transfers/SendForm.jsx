@@ -13,7 +13,7 @@ const lookupMessage = (err)=>{
   if(err.status=== 429) return  `Too many checks. Try again in ${err.retryAfter ?? 60}s`;
   return err.message
 }
-const SendForm = ({ accounts, initial, error, onContinue }) => {
+const SendForm = ({ accounts, initial, onContinue }) => {
   const [fromId, setFromId] = useState(
     initial?.from?.account_id ?? accounts[0]?.account_id ?? "",
   );

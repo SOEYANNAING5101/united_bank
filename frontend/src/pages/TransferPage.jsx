@@ -2,13 +2,13 @@ import { usePageState } from "@/hooks/usePageState";
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { CloudOff } from "lucide-react";
 // Stripe
 import StripeDepositForm from "@/components/transfers/StripeDepositForm";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
 // Components
 import TransferPageSkeleton from "@/components/skeleton/TransferPageSkeleton";
+import WithdrawSkeleton from "@/components/skeleton/WithdrawSkeleton";
 import TransactionProcessing from "@/components/transfers/TransactionProcessing";
 import TransactionReview from "@/components/transfers/TransactionReview";
 import TransactionReceipt from "@/components/transfers/TransactionReceipt";
@@ -23,7 +23,7 @@ import { accountLabel } from "@/lib/dealDisplay";
 import { useApi } from "@/hooks/useApi";
 import { useIdempotencyKey } from "@/hooks/useIdempotencyKey";
 import { useBankStatus } from "@/hooks/useBankStatus";
-import PageError  from '@/components/ui/PageError'
+import PageError from "@/components/ui/PageError";
 
 const stripePromise = loadStripe(import.meta.env.VITE_STRIPE_PUBLIC_KEY);
 const stripeAppearance = {
@@ -139,7 +139,7 @@ const toSide = (d) => {
 };
 
 const TransferPage = () => {
-  const { state, accounts, error, retry } = usePageState();
+  const { state, accounts, retry } = usePageState();
   const navigate = useNavigate();
   const api = useApi();
   const queryClient = useQueryClient();
@@ -249,7 +249,7 @@ const TransferPage = () => {
         amount: d.amount,
         kind: text.receipt,
         verb: text.verb,
-        ...(d.type != "transfer" && { sign: "-" }),
+        ...(d.type !== "transfer" && { sign: "-" }),
         from: party(d.from),
         to: { name: to.name, last4: to.last4 },
         status: data?.status ?? "COMPLETED",
@@ -280,18 +280,18 @@ const TransferPage = () => {
       setStep("review");
     }
   };
-
+  // state === "LOADING"
   if (state === "LOADING") {
     return <TransferPageSkeleton />;
   }
   //   state === "ERROR"
   if (state === "ERROR") {
     return (
-      <PageError 
-      title="Transfer"
-      subtitle="Add funds, send to someone, shift between your accounts, or cash out."
-      heading="We couldn't load your accounts"
-      onRetry={() => retry()}
+      <PageError
+        title="Transfer"
+        subtitle="Add funds, send to someone, shift between your accounts, or cash out."
+        heading="We couldn't load your accounts"
+        onRetry={() => retry()}
       />
     );
   }
@@ -439,11 +439,8 @@ const TransferPage = () => {
           />
         )}
         {tab === "withdraw" &&
-        // bank.data?.loading
-          (bank.data?.loading? (
-            <p className="text-sm text-gray-900 text-center py-20">
-              Checking your linked bank ...
-            </p>
+          (bank.isPending ? (
+            <WithdrawSkeleton />
           ) : bank.isError ? (
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs text-gray-600">{bank.error.message}</p>
@@ -454,7 +451,7 @@ const TransferPage = () => {
                 Retry
               </button>
             </div>
-          ) : !bank.data?.linked ? (
+          ) : !bank.data.linked ? (
             <LinkBankPanel
               onLinked={() => {
                 bank.refetch();
@@ -465,7 +462,6 @@ const TransferPage = () => {
               initial={draft?.type === "withdraw" ? draft : null}
               accounts={accounts}
               onContinue={goToReview}
-              error={flowError}
             />
           ))}
       </div>

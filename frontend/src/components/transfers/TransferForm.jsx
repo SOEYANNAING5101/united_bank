@@ -5,7 +5,7 @@ import CustomDropdown2 from "@/components/ui/CustomDropdown2";
 import AmountInput from "@/components/transfers/AmountInput";
 import TransferSummary from "@/components/transfers/TransferSummary";
 
-const TransferForm = ({ accounts, initial, error, onContinue,onOpenAccount }) => {
+const TransferForm = ({ accounts, initial, onContinue,onOpenAccount }) => {
   const [fromId, setFromId] = useState(
     initial?.from?.account_id ?? accounts[0]?.account_id ?? "",
   );

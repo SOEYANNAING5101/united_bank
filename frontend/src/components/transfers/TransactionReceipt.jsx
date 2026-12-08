@@ -16,10 +16,16 @@ const TransactionReceipt = ({
   onDone,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(reference);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    try {
+      await navigator.clipboard.writeText(reference);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(true);
+      setTimeout(()=>setCopyFailed(false),2000)
+    }
   };
   return (
     <div className="flex flex-col gap-6">
@@ -122,7 +128,7 @@ const TransactionReceipt = ({
               className="flex items-center justify-center gap-1 cursor-pointer hover:text-gray-600"
             >
               {copied ? <Check size={10} /> : <Copy size={10} />}
-              {copied ? "Copied" : "Copy reference"}
+              {copied ? "Copied" : copyFailed ? "Couldn't" : "Copy reference"}
             </button>
           </div>
         )}

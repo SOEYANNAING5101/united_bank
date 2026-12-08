@@ -13,8 +13,6 @@ const WithdrawForm = ({
   const [fromId, setFromId] = useState(
     initial?.from?.account_id ?? accounts[0]?.account_id ?? "",
   );
-
-  const [note, setNote] = useState(initial?.note ?? "");
   const [amount, setAmount] = useState(initial ? String(initial?.amount) : "");
 
   const from = accounts.find((a) => a.account_id == fromId);
@@ -27,7 +25,6 @@ const WithdrawForm = ({
   const reset = () => {
     setFromId(accounts?.[0].account_id ?? "");
     setAmount("");
-    setNote("");
   };
   return (
     <div className="flex flex-col gap-4">
@@ -49,26 +46,10 @@ const WithdrawForm = ({
         </div>
       </div>
       <AmountInput value={amount} onChange={setAmount} error={amountError} />
-      {/* <div>
-        <label
-          htmlFor="transfer-note"
-          className="text-gray-500 text-xs font-semibold "
-        >
-          Note <span className="text-gray-400 text-xs  ">(optional)</span>
-        </label>
-        <input
-          id="transfer-note"
-          maxLength={50}
-          placeholder="e.g. Moving to savings"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className="border border-gray-300 w-full bg-white text-gray-500 rounded-md text-xs p-2  focus:outline-none focus:ring-1 focus:ring-gray-500"
-        />
-      </div> */}
       <TransferSummary
         rows={[
           ["Available now", money(available)],
-          ["This withdrawal", ` -${money(amount)}`],
+          ["This withdrawal", ` -${money(value)}`],
           ["Arrives", "1-7 Business days"],
         ]}
         total={["Left after", money(Number(from?.balance ?? 0) - value)]}
@@ -89,7 +70,6 @@ const WithdrawForm = ({
               type: "withdraw",
               from: from,
               amount: value,
-              note: note.trim(),
             })
           }
           className="flex-1 items-center justify-center bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs md:text-sm font-semibold text-white rounded-md cursor-pointer transition-all duration-200

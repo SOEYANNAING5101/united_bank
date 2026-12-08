@@ -7,12 +7,12 @@ import AmountInput from "@/components/transfers/AmountInput";
 import TransferSummary from "@/components/transfers/TransferSummary";
 
 const DepositForm = ({ accounts, initial, onContinue, busy,error }) => {
-  const [accountId, setAccountId] = useState( initial?.to?.account_id ? accounts?.[0].account_id : "");
+  const [accountId, setAccountId] = useState( initial?.to?.account_id ?? accounts[0]?.account_id ?? "");
   const [amount, setAmount] = useState(initial ?  String(initial.amount) : "");
   const account = accounts.find((a) => a.account_id == accountId);
   const value = parseFloat(amount) || 0;
   const amountError =
-    value > 0 && value < 0.5 ? "Minimun deposit is $0.50" : null;
+    value > 0 && value < 0.5 ? "Minimum deposit is $0.50" : null;
   const canContinue = Boolean(account) && value >= 0.5 && !busy;
 
   const reset = () => {
@@ -64,7 +64,7 @@ const DepositForm = ({ accounts, initial, onContinue, busy,error }) => {
           onClick={() =>
             onContinue({ type: "deposit", to: account, amount: value })
           }
-          className="flex-1 items-center justify-center bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs md:text-sm text-white rounded-md cursor-pointer transition-all duration-200
+          className="flex-1 items-center justify-center bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs md:text-sm text-white font-semibold rounded-md cursor-pointer transition-all duration-200
                 disabled:pointer-events-none disabled:bg-gray-400"
         >
           Continue to payment
