@@ -1,7 +1,7 @@
 export const TABS = [
   { key: "deposit", label: "Deposit", note: "Top up a Vouch account with a debit or credit card." },
-  { key: "pay", label: "Pay", note: "Pay another Vouch user by their account number." },
-  { key: "move", label: "Move", note: "Shift money between two of your own accounts. Instant, no fee." },
+  { key: "send", label: "Send", note: "Pay another Vouch user by their account number." },
+  { key: "transfer", label: "Transfer", note: "Shift money between two of your own accounts. Instant, no fee." },
   { key: "withdraw", label: "Withdraw", note: "Move money out to the bank account linked through Stripe." },
 ];
 const TransferTabs = ({active,onChange}) =>{

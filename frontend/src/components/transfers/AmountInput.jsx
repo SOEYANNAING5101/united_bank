@@ -2,7 +2,7 @@ import { AlertCircle } from "lucide-react";
 const AmountInput = ({ value, onChange, error }) => {
       const handleQuickAdd = (valueToAdd) => {
     const currentAmount = parseFloat(value) || 0;
-    onChange(currentAmount + valueToAdd);
+    onChange(String(Math.round((currentAmount + valueToAdd)*100)/100));
   };
     const handleAmountChange = (e) => {
     const value = e.target.value;
@@ -29,6 +29,7 @@ const AmountInput = ({ value, onChange, error }) => {
           </span>
           <input
             value={value}
+            inputMode="decimal"
             onChange={handleAmountChange}
             className="text-2xl font-bold text-gray-900 w-full max-w-[200px] bg-transparent text-center placeholder-gray-300 focus:outline-none p-2"
             placeholder="0.00"
@@ -41,7 +42,7 @@ const AmountInput = ({ value, onChange, error }) => {
               key={val}
               type="button"
               onClick={()=>handleQuickAdd(val)}
-              className="px-2.5 text-xs transition-colors cursor-pointer py-1 bg-white border border-gray-300 rounded-full hover:bg-gray-100 hover:borer-gray-400"
+              className="px-2.5 text-xs transition-colors cursor-pointer py-1 bg-white border border-gray-300 rounded-full hover:bg-gray-50 hover:border-gray-400"
             >
               +${val}
             </button>

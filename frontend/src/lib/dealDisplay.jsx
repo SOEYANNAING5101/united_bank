@@ -75,5 +75,6 @@ export const daysUntil = (iso) =>{
   if (days == 1) return "tomorrow";
   return `in ${days} days`;
 }
-
-
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+export const accountLabel = (a) =>
+  `${cap(a.account_type)} ···${a.account_number.slice(-4)}`;

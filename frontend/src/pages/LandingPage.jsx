@@ -113,7 +113,7 @@ const LandingPage = () => {
               </a>
             </nav>
           </div>
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-4 items-center">
             <Link
               to="/sign-in"
               className="text-gray-500 text-sm hover:text-gray-900 transition-all duration-200"

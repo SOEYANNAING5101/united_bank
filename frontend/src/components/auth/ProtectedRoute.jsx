@@ -2,12 +2,7 @@ import { useAuth } from "@clerk/clerk-react";
 import { Navigate, useLocation } from "react-router-dom";
 import useProfileStatus from "@/hooks/useProfileStatus";
 
-const Spinner = () => (
-  <div className="flex justify-center items-center min-h-screen bg-gray-50">
-    <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full" />
-  </div>
-);
-
+const Spinner = () => <div className="min-h-screen bg-gray-100" />;
 const ProtectedRoute=({children,requireProfile=false,requireAdmin=false})=>{
     const { isLoaded,isSignedIn} = useAuth();
     const {data:profileStatus,isLoading:profileLoading} = useProfileStatus();

@@ -84,7 +84,6 @@ const getAccountOwner = async (req, res) => {
       name.length <= 2
         ? `${name[0]}***`
         : `${name[0]}***${name[name.length - 1]}`;
-
     return res.status(200).json({
       message: "Account found",
       maskedName,

@@ -16,3 +16,11 @@ createRoot(document.getElementById("root")).render(
     </ClerkProvider>
   </StrictMode>,
 );
+const splash = document.getElementById("splash");
+if (splash) {
+  const wait = Math.max(0, 500 - performance.now()); 
+  setTimeout(() => {
+    splash.style.opacity = "0";                       
+    setTimeout(() => splash.remove(), 300);            
+  }, wait);
+}
