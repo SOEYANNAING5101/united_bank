@@ -9,9 +9,33 @@
     />
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Trust Bank</title>
+    <title>Vouch</title>
   </head>
-  <body>
+  <body style="margin: 0; background: #f3f4f6">
+    <div
+      id="splash"
+      style="
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #f3f4f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.3s ease;
+      "
+    >
+      <span
+        style="
+          font-family: Inter, system-ui, sans-serif;
+          font-size: 28px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          color: #1d4ed8;
+        "
+        >Vouch</span
+      >
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

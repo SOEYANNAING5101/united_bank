@@ -78,6 +78,7 @@ const withdrawMoney = async (req, res) => {
           .json({
             message: "Your withdrawal is being processed.",
             transaction: tx,
+            status:"PROCESSING"
           });
       }
       try{
@@ -90,6 +91,7 @@ const withdrawMoney = async (req, res) => {
         .status(502)
         .json({
           message: "Withdrawal failed. Your balance has been restored.",
+          code:'WITHDRAW_FAILED'
         });
     }
     try{
@@ -101,7 +103,7 @@ const withdrawMoney = async (req, res) => {
 
     return res
       .status(200)
-      .json({ message: "Withdrawal successful", transaction: tx });
+      .json({ message: "Withdrawal successful", transaction: tx,status:'COMPLETED' });
   } catch (error) {
     console.error("Withdrawal error", error.message);
     const status = error.status || 500;
@@ -129,12 +131,15 @@ const transferPeer = async (req, res) => {
     const {
       rows: [receiver],
     } = await client.query(
-      `SELECT a.account_id,u.username
+      `SELECT a.account_id,u.username,a.user_id
       FROM accounts a JOIN users u ON u.user_id = a.user_id
       WHERE a.account_number =$1 AND a.account_type<>'escrow'`,
       [receiver_account_number],
     );
     if (!receiver) throw httpError(404, "Receiver account not found.");
+    if (receiver.user_id === req.user.id){
+      throw httpError(422,"Use 'Transfer' mode to move money between your own accounts")
+    }
     const {
       rows: [senderUser],
     } = await client.query(`SELECT username FROM users WHERE user_id = $1`, [
@@ -366,6 +371,27 @@ const createConnectAccount = async (req, res) => {
     client.release();
   }
 };
+const getBankStatus = async(req,res)=>{
+  try{
+    const { rows:[user]} = await pool.query(
+      `SELECT stripe_connect_id
+      FROM users
+      WHERE user_id =$1`,[req.user.id]
+    )
+
+    if (!user?.stripe_connect_id) return res.status(200).json({linked:false});
+    const account = await stripe.v2.core.accounts.retrieve(
+      user.stripe_connect_id,{
+        include: ["configuration.merchant","configuration.recipient"]
+      }
+    );
+    const status = account.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status;
+    return res.status(200).json({linked: status==='active'})
+  }catch(error){
+    console.error("Bank status error: ", error.message);
+    return res.status(500).json({message:"Couldn't check your linked bank."})
+  }
+}
 module.exports = {
   withdrawMoney,
   transferPeer,
@@ -373,4 +399,5 @@ module.exports = {
   createDepositIntent,
   handleStripeWebhook,
   createConnectAccount,
+  getBankStatus
 };

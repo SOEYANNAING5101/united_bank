@@ -14,14 +14,14 @@ const CustomDropdown2 = ({ options, value, onChange, placeholder, error }) => {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-  // className="border border-gray-300 w-full bg-white text-gray-500 rounded-md text-sm px-3 py-1 "
+
   const selectedOption = options.find((opt) => opt.value === value);
   return (
     <div className="relative w-full" ref={menuRef}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`w-full bg-white flex items-center cursor-pointer justify-between w-full p-2 text-xs text-gray-500 rounded-md focus:ring-blue-700 transition-colors duration-500 border border-gray-300
+        className={`w-full bg-white flex items-center cursor-pointer justify-between w-full p-2 text-xs text-gray-900 rounded-md focus:ring-blue-700 transition-colors duration-500 border border-gray-300
             ${
               error
                 ? "border-red-300 focus:ring-red-500"

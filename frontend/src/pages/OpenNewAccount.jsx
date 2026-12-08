@@ -19,7 +19,7 @@ const OpenAccount = () => {
   const [error, setError] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const {data:accounts=[]} = useAccounts()
-  console.log(accounts)
+
 
   const ownedTypes =
     accounts?.map((account) =>

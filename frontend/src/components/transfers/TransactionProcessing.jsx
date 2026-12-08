@@ -1,50 +1,46 @@
-import  { useState, useEffect } from "react";
-import { ShieldCheck, Loader2 } from "lucide-react";
-
-const TransactionProcessing = () => {
-  const [messageIndex, setMessageIndex] = useState(0);
-
-  // Rotate through reassuring messages while they wait
-  const messages = [
-    "Initiating secure transfer...",
-    "Encrypting transaction details...",
-    "Connecting to bank network...",
-    "Finalizing transfer...",
-  ];
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setMessageIndex((prev) => (prev + 1) % messages.length);
-    }, 800);
-    return () => clearInterval(interval);
-  }, []);
-
+import { CreditCard, User, Landmark } from "lucide-react";
+import { money } from "@/lib/dealDisplay";
+const ICONS = { account: CreditCard, person: User, bank: Landmark };
+const Node = ({ kind, name, last4, live }) => {
+  const Icon = ICONS[kind];
   return (
-    <div className="w-full max-w-[600px] mt-20 md:mt-10 mx-auto flex flex-col items-center justify-center animate-fade-in min-h-[400px]">
-      {/* Spinning Secure Shield Animation */}
-
-      <div className="relative mb-8">
-        <div className=" bg-blue-200 rounded-full absolute inset-0 animate-ping" />
-        <div className="relative bg-white rounded-full p-6 border border-blue-50 shadow-xl ">
-          <div className="flex items-center justify-center text-blue-600">
-            <Loader2
-              size={64}
-              strokeWidth={1.5}
-              className="absolute text-blue-200 animate-spin"
-            />
-            <ShieldCheck size={32} className="z-10 relative animate-pulse" />
-          </div>
-        </div>
+    <div className="w-20 shrink-0 text-center flex flex-col items-center">
+      <div
+        className={`w-13 h-13 rounded-lg flex items-center justify-center ${
+          live ? "bg-slate-900 text-white" : " bg-slate-50 text-gray-900"
+        }`}
+      >
+        <Icon size={22} strokeWidth={1.7} />
       </div>
-      <h2 className="text-2xl font-bold text-gray-900 mb-3 tracking-tight">
-        Processing
-      </h2>
+      <p className="mt-2 text-gray-900 text-xs font-semibold">{name}</p>
+      {last4 && <p className="text-gray-900 text-xs">...{last4}</p>}
+    </div>
+  );
+};
+const TransactionProcessing = ({ amount, from, to, label}) => {
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="bg-white rounded-lg px-6 py-5 border border-gray-300 w-full">
+        <h1 className="text-center mt-2 text-gray-500 text-[11px] uppercase font-semibold">
+          {label}
+        </h1>
+        <h2 className="text-center py-4 text-gray-900 text-2xl font-semibold mb-1">
+          {money(amount)}
+        </h2>
+        <div className="mt-9 flex items-start">
+          <Node live {...from} />
+          <div className="relative flex-1 h-13">
+            <div className="absolute top-[25px] inset-x-0 border-t-2 border-dashed border-slate-200" />
+            <div className="absolute top-[25px] left-0 h-0.5 w-[58%] rounded-sm bg-blue-600 animate-transfer-grow" />
+            <div className="absolute top-[17px] left-[58%] w-[18px] h-[18px] -ml-[9px] rounded-full bg-blue-600 border-[3px] border-white shadow-[0_0_0_4px_rgba(37,99,235,0.14)] animate-transfer-travel" />
+          </div>
 
-      {/* Reassuring shifting text */}
-      <div className="h-6">
-        <p className="text-gray-500 font-medium animate-fade-in text-sm">
-          {messages[messageIndex]}
-        </p>
+          <Node {...to} />
+        </div>
+        <div className="mt-9 text-center">
+          <p className="text-gray-700 text-xs">Moving funds...</p>
+          <p className="text-gray-400 text-[11px]">This takes a few seconds. Don't close this tab.</p>
+        </div>
       </div>
     </div>
   );

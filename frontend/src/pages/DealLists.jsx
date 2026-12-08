@@ -62,7 +62,7 @@ const DealLists = () => {
   // Error state needed
 
   return (
-    <div className="w-full max-w-6xl mx-auto p-4 pb-20 mt-10 md:mt-15">
+    <div className="w-full max-w-7xl mx-auto p-4 pb-20 mt-10 md:mt-15">
       {/* Headers */}
       <div className="mt-8 mb-4 md:mt-0 flex items-center justify-between">
         <div>

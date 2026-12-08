@@ -72,3 +72,16 @@ select:-webkit-autofill:focus {
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse-slow { animation: none; }
 }
+
+@theme {
+  --animate-transfer-travel: transfer-travel 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  --animate-transfer-grow: transfer-grow 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+@keyframes transfer-travel { from { left: 0%; } to { left: 100%; } }
+@keyframes transfer-grow   { from { width: 0%; } to { width: 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-transfer-travel,
+  .animate-transfer-grow { animation: none; }
+}
