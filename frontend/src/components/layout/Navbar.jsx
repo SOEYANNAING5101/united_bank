@@ -11,7 +11,14 @@ import {
 import { useUser, useClerk } from "@clerk/clerk-react";
 import { useState, useEffect, useRef } from "react";
 import useProfileStatus from "@/hooks/useProfileStatus";
-
+const Avatar = ({ user, size = "w-8 h-8" }) =>
+  user?.imageUrl ? (
+    <img src={user.imageUrl} alt="" className={`${size} rounded-full object-cover border border-gray-200`} />
+  ) : (
+    <span className={`${size} rounded-full bg-blue-50 text-blue-700 text-sm font-semibold flex items-center justify-center`}>
+      {user?.username?.[0]?.toUpperCase() ?? "?"}
+    </span>
+  );
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
@@ -76,7 +83,8 @@ const Navbar = () => {
         : "text-gray-600 hover:bg-gray-50 hover:text-blue-100 transition-colors hover:bg-blue-150 "
     }`;
   return (
-    <div className="flex px-6 py-4 bg-gray-100 items-center justify-between top-0 left-0 w-full z-50 fixed border border-gray-300">
+    <header className="fixed top-0 left-0 w-full z-50 bg-white border-b border-gray-200">
+      <div className="max-w-7xl mx-auto h-15 px-4 flex items-center justify-between">
       <div className="flex justify-between items-center gap-10">
         {/* Bank Name */}
         <Link
@@ -124,20 +132,23 @@ const Navbar = () => {
       </div>
 
       <div className="flex  gap-3 md:gap-6 items-center ">
-        <button className="text-gray-600">
+        {/* <button className="text-gray-600">
           <Bell size={20} />
-        </button>
+        </button> */}
         {/* User profile */}
         <div
           ref={profileDropdownRef}
           className="hidden md:flex col-span-1 justify-center relative"
         >
-          <button
-            onClick={() => setIsProfileModalOpen(!isProfileModalOpen)}
-            className="text-gray-600 cursor-pointer"
-          >
-            <User size={20} />
-          </button>
+           <button
+              type="button"
+              aria-label="Open profile menu"
+              aria-expanded={isProfileModalOpen}
+              onClick={() => setIsProfileModalOpen(!isProfileModalOpen)}
+              className="flex items-center rounded-full cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2"
+            >
+              <Avatar user={user} />
+            </button>
           {isProfileModalOpen && (
             <div className="bg-white absolute top-10 w-56 right-0 rounded-xl shadow-xl border border-gray-100 z-50 animate-fade-in-up">
               <Link
@@ -278,6 +289,7 @@ const Navbar = () => {
         </div>
       </div>
     </div>
+    </header>
   );
 };
 
