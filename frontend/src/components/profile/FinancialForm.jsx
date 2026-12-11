@@ -127,14 +127,14 @@ const FinancialForm = ({ profileData, onClose }) => {
         <button
           type="button"
           onClick={onClose}
-          className="border border-gray-200 text-gray-500 font-semibold text-sm hover:bg-gray-100 hover:border-gay-400 rounded-xl px-4 py-3  cursor-pointer"
+          className="border border-gray-300 text-gray-500 font-semibold text-xs  md:text-sm hover:bg-gray-50 hover:border-gay-400 rounded-md px-3 py-2  cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting || !isDirty}
-          className={`border border-gray-200 text-white font-semibold text-sm  rounded-xl px-4 py-3  ${
+          className={`border border-gray-300 text-white font-semibold text-xs md:text-sm rounded-md px-3 py-2  ${
             isSubmitting || !isDirty
               ? "bg-blue-400 opacity-80 cursor-not-allowed "
               : "bg-blue-700 hover:bg-blue-800  cursor-pointer"
