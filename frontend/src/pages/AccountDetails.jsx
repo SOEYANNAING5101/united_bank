@@ -12,6 +12,7 @@ import PageError from "@/components/ui/PageError";
 import TransferLimitCard from "@/components/accounts/TransferLimitCard";
 import ActivityCard from "@/components/accounts/ActivityCard";
 import  ErrorState from "@/components/ui/ErrorState";
+import AccountDetailsSkeleton from '@/components/skeleton/AccountDetailsSkeleton'
 
 const TITLE = "Account details";
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -27,9 +28,7 @@ const AccountDetails = () => {
   } = useAccount(account_id);
   if (isPending) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        skeleton pagee will come
-      </div>
+      <AccountDetailsSkeleton />
     );
   }
   if (error?.status === 404) {
