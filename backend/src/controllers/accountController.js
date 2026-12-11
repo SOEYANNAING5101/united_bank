@@ -18,7 +18,7 @@ const createAccount = async (req, res) => {
       [user_id, account_type],
     );
     if (existingAccount.rows.length > 0) {
-      return res.status(404).json({
+      return res.status(409).json({
         message: `You already have an active ${account_type} account`,
       });
     }
@@ -121,7 +121,25 @@ const getAccountDetails = async (req, res) => {
         AND direction = 'OUT' AND transaction_type IN ('PEER_TRANSFER','EXTERNAL_WITHDRAWAL','DEAL_HOLD')
         AND created_at >= DATE_TRUNC('month', NOW() AT TIME ZONE 'Asia/Singapore') AT TIME ZONE 'Asia/Singapore'
       ),0
-      )AS spent_this_month
+      )AS spent_this_month,
+    COALESCE(
+        (SELECT SUM(ABS(amount))
+        FROM transactions
+        WHERE account_id = $1
+        AND status IN ('COMPLETED','PENDING')
+        AND amount <0 
+        AND created_at >= DATE_TRUNC('month', NOW() AT TIME ZONE 'Asia/Singapore') AT TIME ZONE 'Asia/Singapore'  
+        ),0    
+    )AS out_this_month,
+    COALESCE(
+        (SELECT SUM(ABS(amount))
+        FROM transactions
+        WHERE account_id = $1
+        AND status ='COMPLETED'
+        AND amount >0 
+        AND created_at >= DATE_TRUNC('month', NOW() AT TIME ZONE 'Asia/Singapore') AT TIME ZONE 'Asia/Singapore'  
+        ),0    
+    )AS in_this_month
     FROM accounts a
     WHERE a.account_id =$1 AND a.user_id =$2      
      `;
@@ -186,14 +204,25 @@ const getTransactionHistory = async (req, res) => {
     } else if (filter == "money_out") {
       queryStr += ` AND t.amount<0`;
     }
-    queryStr += ` ORDER BY t.created_at DESC LIMIT $${paramCount++} OFFSET $${paramCount++}`;
-    queryParams.push(limit, offset);
+    queryStr += ` ORDER BY t.created_at DESC,t.transaction_id DESC LIMIT $${paramCount++} OFFSET $${paramCount++}`;
+    queryParams.push(limit + 1, offset);
 
     const result = await pool.query(queryStr, queryParams);
+    const hasMore = result.rows.length > limit;
+    const rows = result.rows.slice(0, limit);
+    const mask = (name) =>
+      !name
+        ? name
+        : name.length <= 2
+          ? `${name[0]}***`
+          : `${name[0]}***${name[name.length - 1]}`;
     return res.status(200).json({
       message: "History fetched successfully!",
-      transactions: result.rows,
-      nextPage: result.rows.length === limit ? page + 1 : null,
+      transactions: rows.map((t) => ({
+        ...t,
+        counterparty: mask(t.counterparty),
+      })),
+      nextPage: hasMore ? page + 1 : null,
     });
   } catch (error) {
     console.error("History error", error.message);
@@ -229,9 +258,7 @@ const updateAccountDetails = async (req, res) => {
       [perTxn, daily, monthly, account_id, user_id],
     );
     if (updateAccounts.rows.length === 0) {
-      return res
-        .status(404)
-        .json({ message: "Account not found." });
+      return res.status(404).json({ message: "Account not found." });
     }
     res.status(200).json({
       message: "Transfer limits updated successfully.",
@@ -247,7 +274,7 @@ const updateAccountDetails = async (req, res) => {
 const getAccounts = async (req, res) => {
   try {
     const { rows } = await pool.query(
-      `SELECT account_id,account_number,account_type,balance,status,created_at
+      `SELECT account_id,account_number,account_type,balance,status,created_at,txn_limit_per_transfer, daily_transfer_limit, monthly_transfer_limit
       FROM accounts
       WHERE user_id =$1 and account_type<>'escrow'
       ORDER BY created_at ASC

@@ -38,4 +38,5 @@ const accountIdOrAll = z
     error: "Invalid ID",
   });
 
-module.exports = { uuid, money, isDigit, isMonth,accountIdOrAll, isDate };
+const round2 = (x) => Math.round(x*100)/100;
+module.exports = { uuid, money, isDigit, isMonth,accountIdOrAll, isDate,round2 };
