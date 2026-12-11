@@ -187,7 +187,7 @@ const CustomSignUp = () => {
           onEdit={() => setAuthError("")}
         />
       ) : (
-        <div className="bg-white rounded-2xl md:p-10 shadow-md p-4">
+        <div className="bg-white rounded-lg md:p-10 border border-gray-300 p-4">
           <div className="flex flex-col items-center justify-center mb-4 md:mb-6">
             <span className="text-base font-semibold">Create your account</span>
             <span className="text-xs text-gray-600">
@@ -200,9 +200,9 @@ const CustomSignUp = () => {
             className={`${isSubmitting ? "opacity-50" : "opacity-100"}`}
           >
             {/* First Name & Last Name */}
-            <div className="flex  gap-4">
+            <div className="flex  gap-4 ">
               {/* Firstname */}
-              <div className="flex flex-col gap-1 mb-4">
+              <div className="flex flex-col gap-1 mb-4 w-full min-w-0">
                 <div className="flex items-center justify-between">
                   <label className="text-xs text-gray-600">FIRST NAME</label>
                   <span className="text-[10px] text-gray-600 italic ">
@@ -223,12 +223,12 @@ const CustomSignUp = () => {
                   }}
                   maxLength={20}
                   placeholder="e.g. John"
-                  className={`p-2 text-xs text-gray-600 rounded-lg max-w-[150px] focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500
+                  className={`p-2 text-xs text-gray-600 rounded-md  focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500
               ${firstname ? "bg-blue-50" : "bg-transparent"}`}
                 ></input>
               </div>
               {/* Last name */}
-              <div className="flex flex-col gap-1 mb-4">
+              <div className="flex flex-col gap-1 mb-4 w-full min-w-0">
                 <div className="flex items-center justify-between">
                   <label className="text-xs text-gray-600">LAST NAME</label>
                   <span className="text-[10px] text-gray-600 italic ">
@@ -249,7 +249,7 @@ const CustomSignUp = () => {
                   }}
                   maxLength={20}
                   placeholder="e.g. Doe"
-                  className={`p-2 text-xs text-gray-600 rounded-lg max-w-[150px] focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500 
+                  className={`p-2 text-xs text-gray-600 rounded-md focus:outline-none focus:ring-1 transition-colors duration-500 border border-gray-200 focus:ring-blue-500 
               ${lastname ? "bg-blue-50" : "bg-transparent"}`}
                 ></input>
               </div>

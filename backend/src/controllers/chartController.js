@@ -1,113 +1,92 @@
 const pool = require("../db/db");
-const sgDate = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Singapore" });
+const {round2} = require("../schemas/helper")
+const sgDate = (d) =>
+  new Date(d).toLocaleDateString("en-CA", { timeZone: "Asia/Singapore" });
+
+const lastDayOf = (month) => {
+  const [y, m] = month.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
+};
+const addDays = (s, n) => {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+};
 const getChartData = async (req, res) => {
   try {
-    const { account_id, startDate, endDate, timeFrame } = req.valid.query;
-    const user_id = req.user.id
-
-    let currentBalance = 0;
-    let accountQuery = "";
-    let accountParams = [];
+    const { account_id, month } = req.valid.query;
+    const user_id = req.user.id;
+    const startDate = `${month}-01`;
+    const endDate = lastDayOf(month);
+    let currentBalance;
+    let accountFilter;
+    let params;
 
     if (account_id === "all") {
-      const balanceResult = await pool.query(
-        `SELECT SUM(balance) as total_balance FROM accounts WHERE user_id = $1`,
+      const { rows } = await pool.query(
+        `SELECT 
+          COALESCE(SUM(balance),0) AS total
+          FROM accounts
+          WHERE user_id =$1
+        `,
         [user_id],
       );
-      currentBalance = Number(balanceResult.rows[0].total_balance) || 0;
-      accountQuery = ` IN (SELECT account_id FROM accounts WHERE user_id = $1)`;
-      accountParams = [user_id, startDate, endDate];
+      currentBalance = Number(rows[0].total);
+      accountFilter = `IN (SELECT account_id FROM accounts WHERE user_id=$1)`;
+      params = [user_id, startDate];
     } else {
-      const balanceResult = await pool.query(
-        `SELECT balance FROM accounts WHERE user_id = $1 AND account_id = $2 `,
+      const { rows } = await pool.query(
+        `SELECT 
+          balance
+        FROM accounts
+        WHERE user_id =$1 AND account_id=$2
+          `,
         [user_id, account_id],
       );
-      if (balanceResult.rows.length === 0){
-        return res.status(404).json({message:"Account not found."})
+      if (rows.length === 0) {
+        return res.status(404).json({ message: "Account not found" });
       }
-      currentBalance = Number(balanceResult.rows[0].balance) || 0;
-      accountQuery = `= $1`;
-      accountParams = [account_id, startDate, endDate];
+      currentBalance = Number(rows[0].balance);
+      accountFilter = `=$1`;
+      params = [account_id, startDate];
     }
-    const transactionResult = await pool.query(
+    const { rows: transactions } = await pool.query(
       `SELECT amount,created_at
-        FROM transactions
-        WHERE account_id ${accountQuery}
-        AND created_at >= $2::date
-        AND created_at <= $3::date + interval '1day'
-        AND status<> 'FAILED'
-        ORDER BY created_at DESC`,
-      accountParams,
+      FROM transactions
+      WHERE account_id ${accountFilter}
+        AND created_at>= ($2::date)::timestamp AT TIME ZONE 'Asia/Singapore'
+        AND status<>'FAILED'
+      `,
+      params,
     );
-    const transactions = transactionResult.rows;
-  
-
-    let tempBalance = currentBalance;
-    let chartData = [];
-    if (timeFrame == "1Y") {
-      const currentMonth = new Date().getMonth();
-      const currentYear = new Date().getFullYear();
-
-      const monthlyTransactionGroups = {};
-      transactions.forEach((t) => {
-        const m = new Date(t.created_at).getMonth()
-
-        monthlyTransactionGroups[m] =
-          (monthlyTransactionGroups[m] || 0) + Number(t.amount);
-      });
-
-      for (let m = 11; m >= 0; m--) {
-        const monthString = `${currentYear}-${String(m + 1).padStart(2, 0)}`;
-
-        if (m > currentMonth) {
-          chartData.unshift({ date: monthString, balance: null });
-        } else {
-          chartData.unshift({ date: monthString, balance: tempBalance });
-          if (monthlyTransactionGroups[m]) {
-            tempBalance -= monthlyTransactionGroups[m];
-          }
-        }
-      }
-    } else {
-      const transactionGroups = {};
-      transactions.forEach((t) => {
-        const dateKey = sgDate(t.created_at)
-        if (!transactionGroups[dateKey]) {
-          transactionGroups[dateKey] = [];
-        }
-        transactionGroups[dateKey].push(Number(t.amount));
-      });
-      const dateTimeLine = [];
-      let currentDate = new Date(startDate);
-      const finalDate = new Date(endDate);
-
-      while (currentDate <= finalDate) {
-        dateTimeLine.push(currentDate.toISOString().split("T")[0]);
-        currentDate.setDate(currentDate.getDate() + 1);
-      }
-
-      for (let i = dateTimeLine.length - 1; i >= 0; i--) {
-        const date = dateTimeLine[i];
-        chartData.unshift({
-          date: date,
-          balance: tempBalance,
-        });
-        if (transactionGroups[date]) {
-          transactionGroups[date].forEach((amount) => {
-            tempBalance = tempBalance - amount;
-          });
-        }
-      }
+    const netByDay = {};
+    for (const t of transactions) {
+      const day = sgDate(t.created_at);
+      netByDay[day] = (netByDay[day] || 0) + Number(t.amount);
     }
-    return res.status(200).json({
-      message: "Chart Data compiled successfully.",
-      data: chartData,
-    });
+    let balance = currentBalance;
+    const todaySG = sgDate(new Date());
+    const balanceOn = {};
+    for (let d = todaySG; d >= startDate; d = addDays(d, -1)) {
+      balanceOn[d] = balance;
+      balance -= netByDay[d] || 0;
+    }
+    const chartData = [];
+    for (let d = startDate; d <= endDate; d = addDays(d, 1)) {
+      const future = d > todaySG;
+      chartData.push({
+        date: d,
+        balance: future ? null : round2(balanceOn[d]),
+        net: future ? null : round2(netByDay[d]) || 0,
+      });
+    }
+    return res
+      .status(200)
+      .json({ message: "Chart data compiled successfully.", data: chartData });
   } catch (error) {
-    console.error("Chart Error:", error.message);
+    console.error("Chart Error: ", error.message);
     return res
       .status(500)
-      .json({ message: "Server error fetching chart data" });
+      .json({ message: "Server error fetching chart data." });
   }
 };
 module.exports = { getChartData };

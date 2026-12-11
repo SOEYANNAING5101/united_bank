@@ -163,7 +163,7 @@ const CustomSignIn = () => {
           onEdit={() => setAuthError("")}
         />
       ) : (
-        <div className="bg-white rounded-2xl md:p-10 border border-gray-300 p-8">
+        <div className="bg-white rounded-lg md:p-10 border border-gray-300 p-8">
           <div className="flex flex-col items-center justify-center mb-4 md:mb-6">
             <span className="text-base font-semibold">Secure Sign In</span>
             <span className="text-sm text-gray-600">

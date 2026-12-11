@@ -32,7 +32,7 @@ function Marker({ status }) {
     <span className="rounded-full bg-white border border-gray-200 w-5 h-5 flex items-center justify-center shrink-0"></span>
   );
 }
-const SetupChecklist = ({ currentStep, onAction}) => {
+const SetupChecklist = ({ currentStep, onAction }) => {
   const completed = currentStep - 1;
   return (
     <div className="px-6 py-5 rounded-lg bg-white border border-gray-300">
@@ -75,51 +75,48 @@ const SetupChecklist = ({ currentStep, onAction}) => {
             >
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <Marker status={status} />
-              <div className="flex-1 min-w-0">
-                <div
-                  className={
-                    isCurrent
-                      ? "text-sm text-gray-900 font-semibold"
-                      : "text-sm text-gray-500"
-                  }
-                >
-                  {step.title}
-                </div>
-                {step.detail && !(status === "done") && (
+                <div className="flex-1 min-w-0">
                   <div
+                    className={
+                      isCurrent
+                        ? "text-sm text-gray-900 font-semibold"
+                        : "text-sm text-gray-500"
+                    }
+                  >
+                    {step.title}
+                  </div>
+                  {step.detail && !(status === "done") && (
+                    <div
+                      className={
+                        isLock
+                          ? "mt-1 text-xs text-gray-300"
+                          : "mt-1 text-xs text-gray-500"
+                      }
+                    >
+                      {step.detail}
+                    </div>
+                  )}
+                </div>
+                {/* button */}
+                {isCurrent ? (
+                  <button
+                    onClick={onAction}
+                    className="bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs font-semibold text-white rounded-md cursor-pointer transition-all duration-200"
+                  >
+                    {step.action}
+                  </button>
+                ) : (
+                  <span
                     className={
                       isLock
                         ? "mt-1 text-xs text-gray-300"
                         : "mt-1 text-xs text-gray-500"
                     }
                   >
-                    {step.detail}
-                  </div>
+                    {status === "done" ? "Done" : "Locked"}
+                  </span>
                 )}
-                
               </div>
-                            {/* button */}
-              {isCurrent ? (
-                <button
-                  onClick={onAction}
-                  className="bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs font-semibold text-white rounded-md cursor-pointer transition-all duration-200"
-                >
-                  {step.action}
-                </button>
-              ) : (
-                <span
-                  className={
-                    isLock
-                      ? "mt-1 text-xs text-gray-300"
-                      : "mt-1 text-xs text-gray-500"
-                  }
-                >
-                  {status === "done" ? "Done" : "Locked"}
-                </span>
-              )}
-              </div>
-              
-
             </div>
           </div>
         );

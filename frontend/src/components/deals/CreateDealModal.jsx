@@ -294,7 +294,7 @@ const CreateDealModal = ({ isOpen, onClose }) => {
 
               {/* Security note */}
               <div className="flex items-center gap-2 mt-4 border border-gray-300 w-full bg-gray-50 rounded-md px-3.5 py-3">
-                <ShieldCheck size={25} className="text-blue-700" />
+                <ShieldCheck size={25} className="text-gray-500" />
                 <span className="text-gray-500 text-xs leading-relaxed ">
                   The buyer's payment is held in escrow account and only
                   released to you once they confrim the item arrived.

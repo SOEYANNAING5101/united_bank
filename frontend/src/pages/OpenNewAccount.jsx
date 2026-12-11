@@ -1,202 +1,181 @@
 import { useState } from "react";
-import {
-  Landmark,
-  PiggyBank,
-  CreditCard,
-  CheckCircle2,
-  ArrowLeft,
-} from "lucide-react";
+import { ChevronLeft, Check } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
-import {useApi} from '@/hooks/useApi'
 import { useAccounts } from "@/hooks/useAccounts";
+import { useOpenAccount } from "@/hooks/useOpenAccount";
+import PageError from "@/components/ui/PageError";
+const OPTIONS = [
+  {
+    type: "checking",
+    title: "Checking",
+    desc: "Day-to-day money. Use it to fund deals and receive payouts.",
+  },
+  {
+    type: "saving",
+    title: "Saving",
+    desc: "Keep money aside from your day-to-day balance.",
+  },
+];
 
-const OpenAccount = () => {
-  const api = useApi();
-  const queryClient = useQueryClient();
+const LIMITS = [
+  ["$5,000", "per transfer"],
+  ["$10,000", "per day"],
+  ["$20,000", "per month"],
+];
+
+const OpenNewAccount = () => {
   const navigate = useNavigate();
-  const [selectedType, setSelectedType] = useState("");
-  const [error, setError] = useState(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const {data:accounts=[]} = useAccounts()
+  const { data: accounts = [], isLoading, isError, refetch } = useAccounts();
+  const open = useOpenAccount();
+  const [selected, setSelected] = useState(null);
 
+  const owned = accounts.map((a) => a.account_type);
+  const available = OPTIONS.filter((o) => !owned.includes(o.type));
+  const choice = selected ?? available[0]?.type ?? null;
 
-  const ownedTypes =
-    accounts?.map((account) =>
-      account.account_type.toLowerCase(),
-    ) || [];
-
-  // Create new account
-  const handleCreateAccount = async (e) => {
-    e.preventDefault();
-    if (!selectedType) {
-      return;
-    }
-    setIsLoading(true);
-    setError(null);
-    try {
-      await api("/api/accounts/create",{
-        method:'POST',
-        body: { account_type: selectedType }
-      });
-      await queryClient.invalidateQueries({queryKey:['accounts']});
-      navigate("/account-control");
-    } catch (err) {
-      setError(err.message);
-      setIsLoading(false);
-    }
+  const submit = () => {
+    if (!choice) return null;
+    open.mutate(choice, {
+      onSuccess: (data) =>
+        navigate(`/account-details/history/${data.account.account_id}`),
+    });
   };
-    // Definition of account options to loop
-  const accountOptions = [
-    {
-      id: "checking",
-      title: "Checking Account",
-      desc: "For your daily expenses and fast transfers.",
-      icon: <Landmark size={24} />,
-      activeClass: "ring-2 ring-blue-500 border-blue-500 bg-blue-50",
-      iconColors: "bg-blue-100 text-blue-600",
-      textActive: "text-blue-600",
-    },
-    {
-      id: "saving",
-      title: "Savings Account",
-      desc: "Grow your wealth securely with competitive interest.",
-      icon: <PiggyBank size={24} />,
-      activeClass: "ring-2 ring-emerald-500 border-emerald-500 bg-emerald-50",
-      iconColors: "bg-emerald-100 text-emerald-600",
-      textActive: "text-emerald-600",
-    },
-    {
-      id: "credit",
-      title: "Credit Card",
-      desc: "Flexible spending power and exclusive rewards.",
-      icon: <CreditCard size={24} />,
-      activeClass: "ring-2 ring-purple-500 border-purple-500 bg-purple-50",
-      iconColors: "bg-purple-100 text-purple-600",
-      textActive: "text-purple-600",
-    },
-  ];
+  if (isError) {
+    return (
+      <PageError
+        title="Open an account"
+        heading="We couldn't load your accounts"
+        onRetry={() => refetch()}
+      />
+    );
+  }
   return (
-    //Need to change bg to bg-gray-50
-    <div className=" min-h-screen bg-gray-50">
-      <nav className=" w-full top-0 z-20 shrink-0 border-b border-gray-200 flex items-center p-4 gap-4">
-        <Link
-          to="/account-control"
-          className="bg-transparent hover:text-gray-800 hover:bg-gray-200 w-10 h-10 flex items-center justify-center text-gray-400 rounded-full transition-colors z-10 cursor-pointer"
-        >
-          <ArrowLeft size={18}></ArrowLeft>
-        </Link>
-        <h1 className="text-lg font-bold">Account Control</h1>
-      </nav>
-
-      <div className=" flex flex-col justify-center items-center pt-8">
-        <div className=" w-full max-w-5xl flex-col bg-white rounded-lg shadow-md p-2">
-          <div className="flex flex-col justify-center items-center p-8 pt-2 pb-4">
-            <div className="justify-center items-center text-center mb-5">
-              <h1 className="font-bold text-3xl mb-3">Open a New Account</h1>
-              <span className="text-gray-500 font-medium">
-                Select the type of account you want to open today.
-              </span>
-            </div>
-
-            <form onSubmit={handleCreateAccount} className="w-full shrink-0">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-10">
-                {accountOptions.map((acc) => {
-                  const isOwned = ownedTypes.includes(acc.id);
-                  const isActive = selectedType === acc.id;
-
-                  return (
-                    <div
-                      className={`relative border-2 rounded-2xl flex items-center justify-center text-center p-10 flex-col
-                    ${
-                      isOwned
-                        ? "opacity-60 bg-gray-50 border-gray-100 cursor-not-allowed"
-                        : isActive
-                          ? acc.activeClass
-                          : "border border-gray-300 hover:border-gray-500 hover:-translate-y-1 hover:shadow-md cursor-pointer"
-                    }`}
-                      key={acc.id}
-                      onClick={() => {
-                        if (!isOwned) setSelectedType(acc.id);
-                      }}
-                    >
-                      {/* Icon */}
-                      <div
-                        className={`w-26 h-26 rounded-full flex items-center justify-center mb-5 transition-colors
-                      ${
-                        isOwned
-                          ? "bg-gray-200 text-gray-400"
-                          : isActive
-                            ? acc.iconColors
-                            : "bg-gray-100 text-gray-500"
-                      }
-                      `}
-                      >
-                        {acc.icon}
-                      </div>
-
-                      {/* Account type */}
-                      <h3
-                        className={`text-xl font-bold mb-2
-                      ${
-                        isOwned
-                          ? "text-gray-400"
-                          : isActive
-                            ? acc.textActive
-                            : "text-gray-800"
-                      }`}
-                      >
-                        {acc.title}
-                      </h3>
-                      <p
-                        className={`leading-relaxed text-sm
-                      ${
-                        isOwned
-                          ? "text-gray-400"
-                          : isActive
-                            ? acc.textActive
-                            : "text-gray-500"
-                      }`}
-                      >
-                        {acc.desc}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-              {error && (
-                <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl text-red-600 text-sm font-medium text-center">
-                  {error}
-                </div>
-              )}
-
-              {ownedTypes.length >= 3 && !isFetchingStatus && (
-                <div className="mb-6 p-2 bg-blue-50 border border-blue-100 rounded-xl text-blue-700 text-sm font-medium text-center flex items-center justify-center gap-2">
-                  <CheckCircle2 size={18} />
-                  You have successfully opened all available account types!
-                </div>
-              )}
-              {/* Create account button */}
-              <div className="max-w-md mx-auto">
-                <button
-                  type="submit"
-                  disabled={
-                    !selectedType ||
-                    isLoading ||
-                    isFetchingStatus ||
-                    ownedTypes?.length >= 3
-                  }
-                  className=" w-full flex items-center justify-center px-5 py-2.5 cursor-pointer  bg-blue-600 hover:bg-blue-700 text-white text-lg font-bold rounded-xl shadow-md transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
-                >
-                  Create Account
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+    <div className="w-full max-w-4xl mx-auto p-4 pb-20 mt-15 flex flex-col gap-6">
+      <Link
+        className="text-gray-500 text-sm font-semibold flex items-center gap-1 cursor-pointer hover:text-gray-600 transition-all duration-200"
+        to="/account-control"
+      >
+        <ChevronLeft size={18} />
+        Back to accounts
+      </Link>
+      <div className="flex flex-col gap-1">
+        <p className="md:text-2xl text-xl font-semibold">Open an account</p>
+        <p className="text-gray-500 text-[11px] leading-relaxed">
+          You can hold one of each type. Both work the same for deals.
+        </p>
       </div>
+      {isLoading ? (
+        <div className="mt-6 flex flex-col gap-3">
+          <div className="h-24 rounded-lg bg-gray-200 animate-pulse-slow" />
+          <div className="h-24 rounded-lg bg-gray-200 animate-pulse-slow" />
+        </div>
+      ) : available.length === 0 ? (
+        <div className="mt-6 bg-white border border-gray-300 rounded-lg px-6 py-8 text-center">
+          <p className="text-sm font-semibold text-gray-900">
+            You have both account types.
+          </p>
+          <p className="mt-1 text-sm text-gray-500">
+            There's nothing more to open right now.
+          </p>
+          <Link
+            to="/account-control"
+            className="mt-5 inline-flex items-center justify-center min-h-10 px-4 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-md"
+          >
+            Back to accounts
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div
+            role="radiogroup"
+            aria-label="Account type"
+            className="flex flex-col gap-4"
+          >
+            {OPTIONS.map((o) => {
+              const isOwned = owned.includes(o.type);
+              const isOn = choice === o.type;
+              return (
+                <button
+                  key={o.type}
+                  type="button"
+                  role="radio"
+                  aria-checked={isOn}
+                  disabled={isOwned}
+                  onClick={() => setSelected(o.type)}
+                  className={`flex items-center justify-between text-left px-6 py-5 border rounded-lg ${
+                    isOwned
+                      ? "bg-gray-50 border-gray-200 cursor-not-allowed"
+                      : isOn
+                        ? "border-blue-700 bg-white cursor-pointer"
+                        : "border-gray-300 bg-white cursor-pointer"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <p
+                      className={` text-sm md:text-base font-semibold leading-relaxed  ${
+                        isOwned ? "text-gray-500" : "text-gray-900"
+                      }`}
+                    >
+                      {o.title}
+                    </p>
+                    <p
+                      className={` text-xs leading-relaxed  ${
+                        isOwned ? "text-gray-300" : "text-gray-500"
+                      }`}
+                    >
+                      {o.desc}
+                    </p>
+                  </div>
+                  {isOwned ? (
+                    <span className="text-gray-400 text-xs">
+                      Already opened
+                    </span>
+                  ) : isOn ? (
+                    <div className="bg-blue-700 w-5 h-5 shrink-0 flex items-center justify-center rounded-full ">
+                      <Check size={12} className="text-white" />
+                    </div>
+                  ) : (
+                    <div className="border border-gray-300 w-5 h-5 shrink-0 flex items-center justify-center rounded-full "></div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+          <div className="bg-white border border-gray-300 px-6 py-5 rounded-lg">
+            <h2 className="text-gray-500 font-semibold text-xs uppercase">
+              Starting limits
+            </h2>
+            <div className="mt-3 grid grid-cols-3 gap-4">
+              {LIMITS.map(([value, label]) => (
+                <div key={label}>
+                  <p className="text-base md:text-lg font-bold text-gray-900 tabular-nums">
+                    {value}
+                  </p>
+                  <p className="mt-0.5 text-xs text-gray-400">{label}</p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-xs text-gray-400">
+              You can change these any time from the account page.
+            </p>
+          </div>
+          {open.isError && (
+            <p role="alert" className="mt-4 text-sm text-red-600">
+              {open.error.message}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={submit}
+            disabled={!choice || open.isPending}
+            className="flex items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs md:text-sm font-semibold text-white rounded-md disabled:bg-gray-400 disabled:cursor-not-allowed cursor-pointer transition-all duration-200"
+          >
+            {open.isPending ? "Opening…" : `Open ${choice} account`}
+          </button>
+        </>
+      )}
     </div>
   );
 };
 
-export default OpenAccount;
+export default OpenNewAccount;
