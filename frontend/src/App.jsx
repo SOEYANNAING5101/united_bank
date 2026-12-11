@@ -3,9 +3,8 @@ import Dashboard from "./pages/Dashboard";
 import TransferPage from "./pages/TransferPage";
 import AppLayout from "@/components/layout/AppLayout";
 import AccountControl from "./pages/AccountControl";
-import OpenAccount from "./pages/OpenNewAccount";
+import OpenNewAccount from "./pages/OpenNewAccount";
 import AccountDetails from "./pages/AccountDetails";
-import GlobalTransactions from "./pages/GlobalTransactions";
 import LandingPage from "./pages/LandingPage";
 import CustomSignIn from "./pages/CustomSignIn";
 import CustomSignUp from "./pages/CustomSignUp";
@@ -53,15 +52,6 @@ function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="transactions-all"
-            element={
-              <ProtectedRoute requireProfile>
-                <GlobalTransactions />
-              </ProtectedRoute>
-            }
-          />
-
           {/* Signed in + unverified*/}
           <Route
             element={
@@ -101,7 +91,7 @@ function App() {
               path="account-details/history/:account_id"
               element={<AccountDetails />}
             />
-            <Route path="open-account" element={<OpenAccount />} />
+            <Route path="open-account" element={<OpenNewAccount />} />
           </Route>
           {/* Catch bad urls */}
           <Route path="*" element={<Navigate to="/" />} />

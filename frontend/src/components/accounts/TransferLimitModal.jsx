@@ -1,20 +1,21 @@
-import { X, Pencil, CircleAlert, TriangleAlert } from "lucide-react";
+import { X, CircleAlert } from "lucide-react";
 import { useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { useApi } from "@/hooks/useApi";
+import { useUpdateLimit } from "@/hooks/useUpdateLimit";
+import { money } from "@/lib/dealDisplay";
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const TransferLimitModal = ({
-  isOpen,
   onClose,
   account_id,
+  account_type,
+  account_number,
   perTransfer,
   dailyLimit,
   monthlyLimit,
   total_today,
   total_this_month,
 }) => {
-  const api = useApi();
-  const queryClient = useQueryClient();
+  const update = useUpdateLimit(account_id);
   const perTransferInputRef = useRef(null);
   const dailyInputRef = useRef(null);
   const monthlyInputRef = useRef(null);
@@ -22,12 +23,9 @@ const TransferLimitModal = ({
   const [editPerTransfer, setEditPerTransfer] = useState(perTransfer);
   const [editDailyLimit, setEditDailyLimit] = useState(dailyLimit);
   const [editMonthlyLimit, setEditMonthlyLimit] = useState(monthlyLimit);
-
   const [error, setError] = useState(null);
 
-  // Submitting Animation
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const handleSaveChanges = async () => {
+  const handleSaveChanges = () => {
     setError(null);
     const perTxn = Number(editPerTransfer);
     const daily = Number(editDailyLimit);
@@ -54,32 +52,20 @@ const TransferLimitModal = ({
       onClose();
       return;
     }
-    setIsSubmitting(true);
-    try {
-      await Promise.all([
-        api(`/api/accounts/${account_id}/limit`, {
-          method: "PUT",
-          body: {
-            txn_limit_per_transfer: Number(editPerTransfer),
-            daily_transfer_limit: Number(editDailyLimit),
-            monthly_transfer_limit: Number(editMonthlyLimit),
-          },
-        }),
-        new Promise((resolve) => setTimeout(resolve, 1200)),
-      ]);
-
-      toast.success("Transfer Limits updated successfully!");
-      onClose();
-      await queryClient.invalidateQueries({
-        queryKey: ["account", account_id],
-      });
-      await queryClient.invalidateQueries({ queryKey: ["accounts"] });
-    } catch (error) {
-      console.error("Error updaing transfer limits.", error);
-      setError(error.message);
-    } finally {
-      setIsSubmitting(false);
-    }
+    update.mutate(
+      {
+        txn_limit_per_transfer: Number(editPerTransfer),
+        daily_transfer_limit: Number(editDailyLimit),
+        monthly_transfer_limit: Number(editMonthlyLimit),
+      },
+      {
+        onSuccess: () => {
+          toast.success("Transfer Limits updated successfully!");
+          onClose();
+        },
+        onError: (err) => setError(err.message),
+      },
+    );
   };
   // Error message text
   const getErrorMessage = () => {
@@ -97,12 +83,15 @@ const TransferLimitModal = ({
 
   return (
     <div className="md:p-0 p-4 z-60 bg-black/40 fixed inset-0 flex items-center justify-center overflow-y-scroll">
-      <div className="bg-white w-full max-w-[500px] rounded-xl shadow-sm">
+      <div className="bg-white w-full max-w-[500px] rounded-md shadow-sm">
         {/* Header */}
         <div className="flex items-center justify-between p-4">
-          <div className="flex flex-col gap-0">
+          <div className="flex flex-col gap-1">
             <span className="text-gray-800 md:text-lg font-bold">
-              Adjust Transfer Limits
+              Edit transfer limits
+            </span>
+            <span className="text-gray-400 text-xs">
+              {cap(account_type)} ...{account_number.slice(-4)}
             </span>
           </div>
           <button
@@ -115,13 +104,13 @@ const TransferLimitModal = ({
         {/* Body */}
         <div className="p-4 border-b border-t border-gray-200">
           {/* Per Transfer */}
-          <div className="mb-6">
-            <label className="text-gray-500 text-xs ml-2 tracking-wide font-semibold">
+          <div className="mb-4">
+            <label className="text-gray-500 text-xs font-semibold">
               PER TRANSFER LIMIT
             </label>
             <div
               onClick={() => perTransferInputRef.current?.focus()}
-              className={` flex justify-between items-center p-3 rounded-lg mt-2 focus-within:border-blue-700 cursor-text transition-colors duration-200 ${
+              className={`flex gap-2 w-full bg-white text-gray-500 rounded-md text-xs p-2 focus:outline-none  focus-within:border-blue-700 focus:ring-1 focus:ring-gray-500 transition-colors duration-200 ${
                 error === "INVALID_AMOUNT" ||
                 error === "PER_TRANSFER_EXCEEDS_DAILY"
                   ? "border border-red-300"
@@ -130,13 +119,13 @@ const TransferLimitModal = ({
             >
               <span
                 onClick={() => perTransferInputRef.current?.focus()}
-                className="text-sm text-gray-500 mr-1 font-semibold"
+                className="text-xs text-gray-500 mr-1 font-semibold"
               >
                 $
               </span>
               <input
                 type="number"
-                className="text-sm outline-none focus:outline-none focus:ring-0 w-full bg-transparent text-gray-800 font-semibold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="text-xs outline-none focus:outline-none focus:ring-0 w-full bg-transparent text-gray-800 font-semibold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 ref={perTransferInputRef}
                 onChange={(e) => {
                   setEditPerTransfer(e.target.value);
@@ -144,21 +133,19 @@ const TransferLimitModal = ({
                 }}
                 value={editPerTransfer}
               ></input>
-
-              <Pencil size={18} className="text-gray-500" />
             </div>
-            <span className="text-gray-500 text-[10px] ml-2 tracking-wide">
-              Must be less than Daily Limit
+            <span className="text-gray-400 text-[10px]">
+              Cannot be more than the daily limit.
             </span>
           </div>
-          {/* Daily Limit */}
-          <div className="mb-6">
-            <label className="text-gray-500 text-xs ml-2 tracking-wide font-semibold">
+          {/* Daily limit */}
+          <div className="mb-4">
+            <label className="text-gray-500 text-xs font-semibold">
               Daily Limit
             </label>
             <div
               onClick={() => dailyInputRef.current?.focus()}
-              className={` flex justify-between items-center p-3 rounded-lg mt-2 focus-within:border-blue-700 cursor-text transition-colors duration-200 ${
+              className={`flex gap-2 w-full bg-white text-gray-500 rounded-md text-xs p-2 focus:outline-none  focus-within:border-blue-700 focus:ring-1 focus:ring-gray-500 transition-colors duration-200 ${
                 error === "INVALID_AMOUNT" ||
                 error === "PER_TRANSFER_EXCEEDS_DAILY" ||
                 error === "DAILY_EXCEEDS_MONTHLY"
@@ -166,76 +153,77 @@ const TransferLimitModal = ({
                   : "border border-gray-300"
               }`}
             >
-              <span className="text-sm text-gray-500 mr-1 font-semibold">
+              <span
+                onClick={() => dailyInputRef.current?.focus()}
+                className="text-xs text-gray-500 mr-1 font-semibold"
+              >
                 $
               </span>
               <input
                 type="number"
+                className="text-xs outline-none focus:outline-none focus:ring-0 w-full bg-transparent text-gray-800 font-semibold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 ref={dailyInputRef}
-                className="text-sm outline-none focus:outline-none focus:ring-0 w-full bg-transparent text-gray-800 font-semibold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                 onChange={(e) => {
                   setEditDailyLimit(e.target.value);
                   setError(null);
                 }}
                 value={editDailyLimit}
               ></input>
-              <Pencil size={18} className="text-gray-500 shrink-0" />
             </div>
-            <span className="text-gray-500 text-[10px] ml-2 tracking-wide">
+            <span className="text-gray-500 text-[10px]">
               Currently spent today:{" "}
             </span>
-            <span className="text-gray-800 text-xs tracking-wide">
-              ${total_today}/${dailyLimit}
+            <span className="text-gray-900 text-xs">
+              {money(total_today)}/{money(dailyLimit)}
             </span>
           </div>
-          {/* Monthly Limit */}
-          <div className="mb-6">
-            <label className="text-gray-500 text-xs ml-2 tracking-wide font-semibold">
+          <div className="mb-4">
+            <label className="text-gray-500 text-xs font-semibold">
               Monthly Limit
             </label>
             <div
               onClick={() => monthlyInputRef.current?.focus()}
-              className={` flex justify-between items-center p-3 rounded-lg mt-2 focus-within:border-blue-700 cursor-text transition-colors duration-200 ${
+              className={`flex gap-2 w-full bg-white text-gray-500 rounded-md text-xs p-2 focus:outline-none  focus-within:border-blue-700 focus:ring-1 focus:ring-gray-500 transition-colors duration-200 ${
                 error === "INVALID_AMOUNT" || error === "DAILY_EXCEEDS_MONTHLY"
                   ? "border border-red-300"
                   : "border border-gray-300"
               }`}
             >
-              <span className="text-sm text-gray-500 mr-1 font-semibold">
+              <span
+                onClick={() => monthlyInputRef.current?.focus()}
+                className="text-xs text-gray-500 mr-1 font-semibold"
+              >
                 $
               </span>
               <input
-                ref={monthlyInputRef}
                 type="number"
-                className="text-sm outline-none focus:outline-none focus:ring-0 w-full bg-transparent text-gray-800 font-semibold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                className="text-xs outline-none focus:outline-none focus:ring-0 w-full bg-transparent text-gray-800 font-semibold [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                ref={monthlyInputRef}
                 onChange={(e) => {
                   setEditMonthlyLimit(e.target.value);
                   setError(null);
                 }}
                 value={editMonthlyLimit}
               ></input>
-              <Pencil size={18} className="text-gray-500" />
             </div>
-            <span className="text-gray-500 text-[10px] ml-2 tracking-wide">
+            <span className="text-gray-500 text-[10px]">
               Currently spent this month:{" "}
             </span>
-            <span className="text-gray-800 text-xs tracking-wide">
-              ${total_this_month}/${monthlyLimit}
+            <span className="text-gray-900 text-xs">
+              {money(total_this_month)}/{money(monthlyLimit)}
             </span>
           </div>
           {/* Text */}
-          <div className="p-2 border border-blue-200 text-blue-500 text-sm font-semibold flex gap-2 rounded-lg ">
-            <CircleAlert />
-            <span className="tracking-wide text-xs">
-              Changes take effect immediately. Increases above $10,000 require
-              multi-factor authentication (2FA) for security purposes.
+          <div className="flex gap-2 mt-4 border border-gray-300 w-full bg-gray-50 rounded-md px-3.5 py-3">
+            <CircleAlert size={25} className="text-gray-500" />
+            <span className="text-gray-500 text-[11px] leading-relaxed ">
+              Each limit has to fit inside the next one up: per transfer can't
+              exceed your daily limit, and daily can't exceed monthly. Changes
+              take effect immediately.
             </span>
           </div>
           {error && (
-            <div className="flex mt-2 text-red-500 gap-2 text-sm font-semibold items-center bg-red-100 p-2 rounded-lg">
-              <TriangleAlert size={18} />
-              <span>{getErrorMessage()}</span>
-            </div>
+            <p className="text-red-600 text-xs mt-4">{getErrorMessage()}</p>
           )}
         </div>
 
@@ -243,20 +231,21 @@ const TransferLimitModal = ({
         <div className="p-4 flex items-center justify-end gap-3">
           <button
             onClick={onClose}
-            className="border border-gray-200 text-gray-500 font-semibold text-sm hover:bg-gray-100 hover:border-gay-400 rounded-xl px-4 py-3  cursor-pointer"
+            disabled={update.isPending}
+            className="bg-white hover:bg-gray-50 px-3 py-2 text-gray-500 border border-gray-300 rounded-md text-xs cursor-pointer transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-gray-500"
           >
             Cancel
           </button>
           <button
             onClick={handleSaveChanges}
-            disabled={isSubmitting}
-            className={`border border-gray-200 text-white font-semibold text-sm bg-blue-700 rounded-xl px-4 py-3  ${
-              isSubmitting
+            disabled={update.isPending}
+            className={`bg-blue-700 px-3 py-2 text-xs text-white font-semibold rounded-md transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-gray-500  ${
+              update.isPending
                 ? "opacity-80 cursor-not-allowed "
                 : "hover:bg-blue-800  cursor-pointer"
             }`}
           >
-            {isSubmitting ? (
+            {update.isPending ? (
               <div className="flex gap-1 justify-center items-center h-5">
                 <div
                   className="bg-white w-2 h-2 rounded-full animate-bounce"

@@ -53,8 +53,9 @@ const DepositForm = ({ accounts, initial, onContinue, busy,error }) => {
 
       <div className="flex gap-2">
         <button
+        type="button"
           onClick={reset}
-          className="border border-gray-300 bg-white hover:bg-gray-50 text-gray-500 rounded-md text-xs p-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-gray-500"
+          className="border border-gray-300 bg-white hover:bg-gray-50 text-gray-500 rounded-md text-xs px-3 py-2 cursor-pointer transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-gray-500"
         >
           Reset
         </button>
@@ -64,8 +65,8 @@ const DepositForm = ({ accounts, initial, onContinue, busy,error }) => {
           onClick={() =>
             onContinue({ type: "deposit", to: account, amount: value })
           }
-          className="flex-1 items-center justify-center bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs md:text-sm text-white font-semibold rounded-md cursor-pointer transition-all duration-200
-                disabled:pointer-events-none disabled:bg-gray-400"
+          className="flex-1 items-center justify-center bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs md:text-sm text-white font-semibold rounded-md cursor-pointer transition-all duration-200 focus:outline-none focus:ring-1 focus:ring-gray-500
+                disabled:pointer-events-none disabled:bg-gray-400" 
         >
           Continue to payment
         </button>
