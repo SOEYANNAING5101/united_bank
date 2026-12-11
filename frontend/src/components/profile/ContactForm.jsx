@@ -5,7 +5,7 @@ import { useState } from "react";
 import PhoneInput, { isValidPhoneNumber } from "react-phone-number-input";
 import { MapPin } from "lucide-react";
 import CustomDropdown2 from "@/components/ui/CustomDropdown2";
-import { useApi } from '@/hooks/useApi'
+import { useApi } from "@/hooks/useApi";
 
 const ContactForm = ({ profileData, onClose }) => {
   const queryClient = useQueryClient();
@@ -33,18 +33,18 @@ const ContactForm = ({ profileData, onClose }) => {
   const onSubmit = async (data) => {
     setIsSubmitting(true);
     try {
-     await Promise.all([
-      api("/api/profile/contact",
-        {method: "PUT",
-        body:{
+      await Promise.all([
+        api("/api/profile/contact", {
+          method: "PUT",
+          body: {
             phone_number: data.phonenumber,
             street_address: data.streetaddress,
             city: data.city,
             state_province: data.stateprovince,
             postal_code: data.postal,
             country: data.country,
-          }}
-      ),
+          },
+        }),
         new Promise((resolve) => setTimeout(resolve, 1200)),
       ]);
       toast.success("Contact information updated successfully!");
@@ -292,14 +292,14 @@ const ContactForm = ({ profileData, onClose }) => {
         <button
           type="button"
           onClick={onClose}
-          className="border border-gray-200 text-gray-500 font-semibold text-sm hover:bg-gray-100 hover:border-gay-400 rounded-xl px-4 py-3  cursor-pointer"
+          className="border border-gray-200 text-gray-500 font-semibold text-sm hover:bg-gray-100 hover:border-gay-400 rounded-md px-3 py-2  cursor-pointer"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting || !isDirty}
-          className={`border border-gray-200 text-white font-semibold text-sm  rounded-xl px-4 py-3  ${
+          className={`border border-gray-200 text-white font-semibold text-sm  rounded-md px-3 py-2  ${
             isSubmitting || !isDirty
               ? "bg-blue-400 opacity-80 cursor-not-allowed "
               : "bg-blue-700 hover:bg-blue-800  cursor-pointer"

@@ -1,492 +1,291 @@
-import {
-  User,
-  Pencil,
-  Contact,
-  ChartCandlestick,
-} from "lucide-react";
+import { Pencil, Lock, Check } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
-import { useAuth, useUser } from "@clerk/clerk-react";
+import { useUser } from "@clerk/clerk-react";
 import { useState, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import UserBaseModal from "@/components/profile/UserBaseModal";
 import ContactForm from "@/components/profile/ContactForm";
 import FinancialForm from "@/components/profile/FinancialForm";
 import { usePageState } from "@/hooks/usePageState";
 import UserProfileSkeleton from "@/components/skeleton/UserProfileSkeleton";
-import VerificationGate from "@/components/ui/VerificationGate";
-import {useApi} from '@/hooks/useApi'
+import SetupChecklist from "@/components/ui/SetupCheckList";
+import PageError from "@/components/ui/PageError";
+import { useApi } from "@/hooks/useApi";
 
 const UserProfilePage = () => {
-  const { state } = usePageState();
-  if (state === "LOADING") {
-    return <UserProfileSkeleton />
-  }
-  if (state === "UNVERIFIED") {
+  const { state, retry } = usePageState();
+  const navigate = useNavigate();
+
+  if (state === "LOADING") return <UserProfileSkeleton />;
+
+  if (state === "ERROR") {
     return (
-      <VerificationGate>
-        <UserProfileMockLayout />
-      </VerificationGate>
+      <PageError
+        title="Profile"
+        subtitle="Your details, as they appear on your accounts."
+        heading="We couldn't load your profile"
+        onRetry={retry}
+      />
     );
   }
+
+  if (state === "UNVERIFIED") {
+    return (
+      <PageShell>
+        <IdentityCard verified={false} />
+        <div className="mt-3.5">
+          <SetupChecklist
+            currentStep={2}
+            onAction={() => navigate("/onboarding-form")}
+          />
+        </div>
+      </PageShell>
+    );
+  }
+
+  // READY or NO_ACCOUNT – the profile doesn't need an account
   return <UserProfileRealLayout />;
 };
 export default UserProfilePage;
 
-const UserProfileRealLayout = () => {
-  const api = useApi();
-  const { user } = useUser();
-  //   Profile Pic
-  const fileInputRef = useRef(null);
-  const [isUploadingProfilePic, setIsUploadingProfilePic] = useState(false);
+/* ---------- small pieces used only on this page ---------- */
 
-  // modal open/close
-  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
-  const [isFinancialModalOpen, setIsFinancialModalOpen] = useState(false);
+const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
+
+const PageShell = ({ children }) => (
+  <div className="mt-15 max-w-4xl mx-auto px-4 pt-8 pb-16">
+    <h1 className="text-2xl md:text-[28px] font-semibold tracking-tight text-gray-900">
+      Profile
+    </h1>
+    <p className="mt-1.5 text-[15px] text-gray-600">
+      Your details, as they appear on your accounts.
+    </p>
+    <div className="mt-6">{children}</div>
+  </div>
+);
+
+const Field = ({ label, value, full }) => (
+  <div className={`min-w-0 ${full ? "sm:col-span-2" : ""}`}>
+    <p className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
+      {label}
+    </p>
+    <p className={`mt-1.5 text-[15px] font-medium text-gray-900 break-words `}>
+      {value || "—"}
+    </p>
+  </div>
+);
+
+const CardHeader = ({ title, children }) => (
+  <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-gray-100">
+    <h2 className="text-base font-semibold text-gray-900">{title}</h2>
+    {children}
+  </div>
+);
+
+const EditButton = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700 hover:text-blue-900 cursor-pointer"
+  >
+    <Pencil size={13} />
+    Edit
+  </button>
+);
+
+/* Top card: picture, name, email, badge. Used by both verified and unverified. */
+const IdentityCard = ({ verified, name, initials }) => {
+  const { user } = useUser();
+  const fileInputRef = useRef(null);
+  const [isUploading, setIsUploading] = useState(false);
+
   const handleImageUpload = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     try {
-      setIsUploadingProfilePic(true);
+      setIsUploading(true);
       await user.setProfileImage({ file });
     } catch (error) {
       console.error("Failed to upload profile pic", error);
     } finally {
-      setIsUploadingProfilePic(false);
+      setIsUploading(false);
     }
   };
-  // Fetch Profile Details from database
-  const { data: profileData } = useQuery({
-    queryKey: ["userProfile"],
-    queryFn:()=>api("/api/profile/")
-  });
+
+  const memberSince = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("en-GB", {
+        month: "short",
+        year: "numeric",
+      })
+    : "";
+  const fallback = initials || user?.username?.[0]?.toUpperCase() || "?";
+
   return (
-    <div className="mt-10 px-2 flex items-center justify-center">
+    <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-wrap items-center gap-4 md:gap-5">
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={handleImageUpload}
+        accept="image/*"
+        className="hidden"
+      />
+      <button
+        type="button"
+        aria-label="Change profile picture"
+        onClick={() => fileInputRef.current.click()}
+        disabled={isUploading}
+        className="relative group w-15 h-15 shrink-0 rounded-full overflow-hidden bg-gray-900 text-white text-xl font-bold flex items-center justify-center cursor-pointer"
+      >
+        {user?.imageUrl ? (
+          <img
+            src={user.imageUrl}
+            alt=""
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          fallback
+        )}
+        <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+          <Pencil size={18} className="text-white" />
+        </span>
+        {isUploading && (
+          <span className="absolute inset-0 bg-white flex items-center justify-center">
+            <span className="w-5 h-5 border-2 border-gray-200 border-t-blue-600 rounded-full animate-spin" />
+          </span>
+        )}
+      </button>
+
+      <div className="flex-1 min-w-0">
+        <p className="text-lg font-semibold tracking-tight text-gray-900 truncate">
+          {name || user?.username}
+        </p>
+        <p className="mt-0.5 text-sm text-gray-600 truncate">
+          {user?.primaryEmailAddress?.emailAddress}
+        </p>
+      </div>
+
+      <div className="sm:text-right">
+        {verified ? (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Verified
+          </span>
+        ) : (
+          <span className="inline-flex items-center text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+            Not verified
+          </span>
+        )}
+        {memberSince && (
+          <p className="mt-2 text-xs text-gray-400">
+            Member since {memberSince}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ---------- verified page ---------- */
+
+const UserProfileRealLayout = () => {
+  const api = useApi();
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
+  const [isFinancialModalOpen, setIsFinancialModalOpen] = useState(false);
+
+  const { data: p, isPending } = useQuery({
+    queryKey: ["userProfile"],
+    queryFn: () => api("/api/profile/"),
+  });
+
+  if (isPending) return <UserProfileSkeleton />;
+
+  const fullName = [p?.first_name, p?.last_name].filter(Boolean).join(" ");
+  const initials =
+    `${p?.first_name?.[0] ?? ""}${p?.last_name?.[0] ?? ""}`.toUpperCase();
+  const dob = p?.dob
+    ? new Date(p.dob).toLocaleDateString("en-GB", {
+        timeZone: "UTC",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      })
+    : "";
+
+  return (
+    <PageShell>
       <Toaster
         position="top-right"
-        reverseOrder={false}
         toastOptions={{
           className: "text-sm rounded-xl p-2 whitespace-nowrap min-w-max",
         }}
       />
-      <div className={`flex flex-col w-full md:max-w-4/5`}>
-        {/* Headers */}
-        <div className="flex flex-col md:px-10 pt-8 py-4 px-4 border-b border-gray-200">
-          <span className="text-xl md:text-2xl font-bold text-blue-700">
-            Executive Hub
+
+      <IdentityCard verified name={fullName} initials={initials} />
+
+      {/* Personal details */}
+      <div className="mt-3.5 bg-white border border-gray-200 rounded-lg">
+        <CardHeader title="Personal details">
+          <span className="inline-flex items-center gap-1.5 text-xs text-gray-400">
+            <Lock size={12} />
+            Locked after verification
           </span>
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] md:text-sm max-w-md text-gray-600">
-              Manage your personal information.
-            </span>
-            <div className="flex gap-2">
-              <div className={`px-2 py-1 rounded-full bg-blue-700`}>
-                <span className="text-xs text-white">Verified</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* Email and Username */}
-        <div className=" flex items-center gap-5 md:px-10 md:pt-8 py-4 px-4">
-          {/* Profile Pic */}
-          <div className="shrink-0">
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleImageUpload}
-              accept="image/*"
-              className="hidden"
-            />
-            {/* Profile Pic */}
-            <button
-              onClick={() => fileInputRef.current.click()}
-              disabled={isUploadingProfilePic}
-              className="relative group w-25 h-25 rounded-full border-2 border-transparent hover:border-blue-500 transition-all cursor-pointer flex items-center justify-center overflow-hidden "
-            >
-              {user.imageUrl ? (
-                <img
-                  src={user.imageUrl}
-                  alt="Profile"
-                  className="w-full h-full object-cover"
-                ></img>
-              ) : (
-                <User size={35} />
-              )}
-              <div className="absolute bg-black/40 inset-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <Pencil size={24} className="text-white" />
-              </div>
-
-              {isUploadingProfilePic && (
-                <div className="absolute inset-0 bg-white flex items-center justify-center z-10">
-                  <div className="w-6 h-6 border-2 border-gray-200 border-t-blue-600 rounded-full animate-spin"></div>
-                </div>
-              )}
-            </button>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-base md:text-lg font-bold">
-              {user?.username.toUpperCase() ||
-                profileData?.first_name ||
-                "User"}
-            </span>
-            <span className="text-gray-700 text-sm">
-              {user?.emailAddresses[0].emailAddress ||
-                profileData?.first_name ||
-                "User"}
-            </span>
-            {/* <span className="text-gray-500 text-xs mt-2">Member Since Jan 2018</span> */}
-          </div>
-        </div>
-
-        {/* Personal Details */}
-        <div className="flex flex-col md:px-10  py-4 px-4">
-          <div className="flex items-center relative mb-4 ">
-            <User size={20} className="mr-3" />
-            <span className="text-base text-black font-bold">
-              Personal Details
-            </span>
-          </div>
-          <div className="flex grid grid-cols-3 w-full items-center justify-between">
-            {/* Legal First Name */}
-            <div className="flex flex-col col-span-1 mb-4">
-              <label className="text-xs text-gray-600">Legal First Name</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.first_name ? `${profileData.first_name}` : ""}
-              </span>
-            </div>
-            {/* Date of Birth */}
-            <div className="flex flex-col col-span-1 mb-4">
-              <label className="text-xs text-gray-600">Legal Last Name</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.last_name ? `${profileData.last_name}` : ""}
-              </span>
-            </div>
-            <div className="flex flex-col col-span-1 mb-4">
-              <label className="text-xs text-gray-600">Date of birth</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.dob
-                  ? new Date(profileData.dob).toLocaleDateString("en-US", {
-                      timeZone:
-                        "UTC" /* Forces it to ignore local browser time offsets so the day doesn't jump backwards */,
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })
-                  : ""}
-              </span>
-            </div>
-          </div>
-        </div>
-        {/*  Contact Information */}
-        <div className="flex flex-col md:px-10 py-4 px-4">
-          <div className="flex items-center relative mb-4">
-            <Contact size={20} className="mr-3" />
-            <span className="text-base text-black font-bold">
-              Contact Information
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsContactModalOpen(true)}
-              className="flex gap-1 items-center justify-center text-blue-700 hover:text-blue-900 cursor-pointer right-0 top-0 absolute"
-            >
-              <Pencil size={10} />
-              <span className="text-xs">Edit</span>
-            </button>
-          </div>
-          {/* Phone Number & Postal code */}
-          <div className="flex w-full grid grid-cols-3 mb-4 ">
-            {/* Phone Number */}
-            <div className="flex flex-col ">
-              <label className="text-xs text-gray-600">Phone Number</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.phone_number ? `${profileData.phone_number}` : ""}
-              </span>
-            </div>
-            {/* Postal Code */}
-            <div className="flex flex-col ">
-              <label className="text-xs text-gray-600">Postal/Zip Code</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.postal_code ? `${profileData.postal_code}` : ""}
-              </span>
-            </div>
-          </div>
-
-          {/* Street Address*/}
-          <div className="w-full flex flex-col mb-4 tracking-wider">
-            <label className="text-xs text-gray-600">Street Address</label>
-            <span className="text-xs md:text-sm  text-gray-900 font-semibold">
-              {profileData?.street_address
-                ? `${profileData.street_address}`
-                : ""}
-            </span>
-          </div>
-          {/* City, Country, State/Province */}
-          <div className="flex grid grid-cols-3 mb-4 w-full items-center justify-between">
-            <div className="flex flex-col ">
-              <label className="text-xs text-gray-600">City</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.city ? `${profileData.city}` : "N/A"}
-              </span>
-            </div>
-
-            {/* Country */}
-            <div className="flex flex-col">
-              <label className="text-xs text-gray-600">Country</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.country ? `${profileData.country}` : ""}
-              </span>
-            </div>
-
-            {/* State/Province */}
-            <div className="flex flex-col">
-              <label className="text-xs text-gray-600">State/Province</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.state_province
-                  ? `${profileData.state_province}`
-                  : "N/A"}
-              </span>
-            </div>
-          </div>
-        </div>
-        {/* Financial Profile */}
-        <div className="flex flex-col md:px-10 py-4 px-4">
-          <div className="flex items-center relative mb-4 ">
-            <ChartCandlestick size={20} className="mr-3" />
-            <span className="text-base text-black font-bold">
-              Financial Profile
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsFinancialModalOpen(true)}
-              className="flex gap-1 items-center justify-center text-blue-700 hover:text-blue-900 cursor-pointer right-0 top-0 absolute"
-            >
-              <Pencil size={10} />
-              <span className="text-xs">Edit</span>
-            </button>
-          </div>
-          <div className="flex grid grid-cols-3 mb-4 w-full items-center">
-            {/* Employment Status */}
-            <div className="flex flex-col text-left">
-              <label className="text-xs text-gray-600">Employment Status</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.employment_status
-                  ? `${profileData.employment_status.charAt(0).toUpperCase()}${profileData.employment_status.slice(1)}`
-                  : ""}
-              </span>
-            </div>
-            {/* Source of wealth */}
-            <div className="flex flex-col text-left">
-              <label className="text-xs text-gray-600">Source of wealth</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                {profileData?.source_of_wealth
-                  ? `${profileData.source_of_wealth.charAt(0).toUpperCase()}${profileData.source_of_wealth.slice(1)}`
-                  : ""}
-              </span>
-            </div>
-            {/* Tax ID / SSN */}
-            <div className="flex flex-col text-left">
-              <label className="text-xs text-gray-600">Tax ID / SSN</label>
-              <span className="text-xs md:text-sm  text-gray-900 font-semibold">
-                {profileData?.tax_id ? `****${profileData.tax_id}` : ""}
-              </span>
-            </div>
-          </div>
+        </CardHeader>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 p-6">
+          <Field label="Legal name" value={fullName} />
+          <Field label="Date of birth" value={dob} />
         </div>
       </div>
+
+      {/* Contact */}
+      <div className="mt-3.5 bg-white border border-gray-200 rounded-lg">
+        <CardHeader title="Contact">
+          <EditButton onClick={() => setIsContactModalOpen(true)} />
+        </CardHeader>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 p-6">
+          <Field label="Phone" value={p?.phone_number} />
+          <Field label="Postal code" value={p?.postal_code} />
+          <Field label="Address" value={p?.street_address} full />
+          <Field label="City" value={p?.city} />
+          <Field label="Country" value={p?.country} />
+        </div>
+      </div>
+
+      {/* Financial profile */}
+      <div className="mt-3.5 bg-white border border-gray-200 rounded-lg">
+        <CardHeader title="Financial profile">
+          <EditButton onClick={() => setIsFinancialModalOpen(true)} />
+        </CardHeader>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 p-6">
+          <Field label="Employment" value={cap(p?.employment_status)} />
+          <Field label="Source of wealth" value={cap(p?.source_of_wealth)} />
+          <Field
+            label="Tax ID"
+            value={p?.tax_id ? `•••• ${p.tax_id}` : ""}
+            full
+          />
+        </div>
+      </div>
+
       <UserBaseModal
         isOpen={isContactModalOpen}
         onClose={() => setIsContactModalOpen(false)}
-        title={"Update Contact Information"}
+        title="Update contact information"
       >
         <ContactForm
-          profileData={profileData}
+          profileData={p}
           onClose={() => setIsContactModalOpen(false)}
         />
       </UserBaseModal>
       <UserBaseModal
         isOpen={isFinancialModalOpen}
         onClose={() => setIsFinancialModalOpen(false)}
-        title={"Update Financial Profile"}
+        title="Update financial profile"
       >
         <FinancialForm
-          profileData={profileData}
+          profileData={p}
           onClose={() => setIsFinancialModalOpen(false)}
         />
       </UserBaseModal>
-    </div>
-  );
-};
-
-const UserProfileMockLayout = () => {
-  return (
-    <div className=" mt-10 px-2 flex items-center justify-center">
-      <div className={`flex flex-col w-full md:max-w-4/5`}>
-        {/* Headers */}
-        <div className="flex flex-col md:px-10 pt-8 py-4 px-4 border-b border-gray-200">
-          <span className="text-xl md:text-2xl font-bold text-blue-700">
-            Executive Hub
-          </span>
-          <div className="flex items-center justify-between">
-            <span className="text-[10px] md:text-sm max-w-md text-gray-600">
-              Manage your personal information.
-            </span>
-            <div className="flex gap-2">
-              <div className={`px-2 py-1 rounded-full bg-red-700`}>
-                <span className="text-xs text-white">Unverified</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        {/* Email and Username */}
-        <div className=" flex items-center gap-5 md:px-10 md:pt-8 py-4 px-4">
-          {/* Profile Pic */}
-          <div className="shrink-0 ">
-            <div className="bg-blue-200 relative group w-25 h-25 rounded-full flex items-center justify-center overflow-hidden ">
-              <User size={35}/>
-            </div>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-base md:text-lg font-bold">John Doe</span>
-            <span className="text-gray-700 text-sm">john1234@gmail.com</span>
-          </div>
-        </div>
-
-        {/* Personal Details */}
-        <div className="flex flex-col md:px-10  py-4 px-4">
-          <div className="flex items-center relative mb-4 ">
-            <User size={20} className="mr-3" />
-            <span className="text-base text-black font-bold">
-              Personal Details
-            </span>
-          </div>
-          <div className="flex grid grid-cols-3 w-full items-center justify-between">
-            {/* Legal First Name */}
-            <div className="flex flex-col col-span-1 mb-4">
-              <label className="text-xs text-gray-600">Legal First Name</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                John
-              </span>
-            </div>
-            {/* Date of Birth */}
-            <div className="flex flex-col col-span-1 mb-4">
-              <label className="text-xs text-gray-600">Legal Last Name</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                Doe
-              </span>
-            </div>
-            <div className="flex flex-col col-span-1 mb-4">
-              <label className="text-xs text-gray-600">Date of birth</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                Jan 1, 1990
-              </span>
-            </div>
-          </div>
-        </div>
-        {/*  Contact Information */}
-        <div className="flex flex-col md:px-10 py-4 px-4">
-          <div className="flex items-center relative mb-4">
-            <Contact size={20} className="mr-3" />
-            <span className="text-base text-black font-bold">
-              Contact Information
-            </span>
-            <button
-              type="button"
-              className="flex gap-1 items-center justify-center text-blue-700 right-0 top-0 absolute"
-            >
-              <Pencil size={10} />
-              <span className="text-xs">Edit</span>
-            </button>
-          </div>
-          {/* Phone Number & Postal code */}
-          <div className="flex w-full grid grid-cols-3 mb-4 ">
-            {/* Phone Number */}
-            <div className="flex flex-col ">
-              <label className="text-xs text-gray-600">Phone Number</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                555-0123
-              </span>
-            </div>
-            {/* Postal Code */}
-            <div className="flex flex-col ">
-              <label className="text-xs text-gray-600">Postal/Zip Code</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                650256
-              </span>
-            </div>
-          </div>
-
-          {/* Street Address*/}
-          <div className="w-full flex flex-col mb-4 tracking-wider">
-            <label className="text-xs text-gray-600">Street Address</label>
-            <span className="text-xs md:text-sm  text-gray-900 font-semibold">
-              Blk 256, Bukit Batok East Ave 4
-            </span>
-          </div>
-          {/* City, Country, State/Province */}
-          <div className="flex grid grid-cols-3 mb-4 w-full items-center justify-between">
-            <div className="flex flex-col ">
-              <label className="text-xs text-gray-600">City</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                Singapore
-              </span>
-            </div>
-
-            {/* Country */}
-            <div className="flex flex-col">
-              <label className="text-xs text-gray-600">Country</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                Singapore
-              </span>
-            </div>
-
-            {/* State/Province */}
-            <div className="flex flex-col">
-              <label className="text-xs text-gray-600">State/Province</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                West Side
-              </span>
-            </div>
-          </div>
-        </div>
-        {/* Financial Profile */}
-        <div className="flex flex-col md:px-10 py-4 px-4">
-          <div className="flex items-center relative mb-4 ">
-            <ChartCandlestick size={20} className="mr-3" />
-            <span className="text-base text-black font-bold">
-              Financial Profile
-            </span>
-            <button
-              type="button"
-              className="flex gap-1 items-center justify-center text-blue-700 right-0 top-0 absolute"
-            >
-              <Pencil size={10} />
-              <span className="text-xs">Edit</span>
-            </button>
-          </div>
-          <div className="flex grid grid-cols-3 mb-4 w-full items-center">
-            {/* Employment Status */}
-            <div className="flex flex-col text-left">
-              <label className="text-xs text-gray-600">Employment Status</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                Self-employed
-              </span>
-            </div>
-            {/* Source of wealth */}
-            <div className="flex flex-col text-left">
-              <label className="text-xs text-gray-600">Source of wealth</label>
-              <span className="text-xs md:text-sm text-gray-900 font-semibold">
-                Salary
-              </span>
-            </div>
-            {/* Tax ID / SSN */}
-            <div className="flex flex-col text-left">
-              <label className="text-xs text-gray-600">Tax ID / SSN</label>
-              <span className="text-xs md:text-sm  text-gray-900 font-semibold">
-                1234
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    </PageShell>
   );
 };

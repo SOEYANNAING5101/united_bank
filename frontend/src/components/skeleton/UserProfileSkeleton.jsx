@@ -1,126 +1,71 @@
-const UserProfileSkeleton = () => {
-  return (
-    <div className="mt-10 px-2 flex items-center justify-center mb-15">
-      <div className={`flex flex-col w-full md:max-w-4/5`}>
-        {/* Headers */}
-        <div className="flex flex-col md:px-10 pt-8 py-4 px-4 border-b border-gray-200">
-          <span className="h-8 w-45 bg-blue-200 rounded-md animate-pulse mb-3"></span>
-          <div className="flex items-center justify-between">
-            <span className="h-5 w-75 bg-gray-200 rounded-md animate-pulse"></span>
-            <div
-              className={`px-2 py-1 h-6 w-18 rounded-full bg-gray-200 animate-pulse`}
-            ></div>
-          </div>
-        </div>
-        {/* Email and Username */}
-        <div className=" flex items-center gap-5 md:px-10 md:pt-8 py-4 px-4">
-          {/* Profile Pic */}
-          <div className="shrink-0 ">
-            <div className="bg-blue-200 w-25 h-25 rounded-full animate-pulse"></div>
-          </div>
-          <div className="flex flex-col">
-            <span className="h-7 w-24 bg-gray-400 rounded-md animate-pulse mb-1"></span>
-            <span className="h-5 w-38 bg-gray-200 rounded-md animate-pulse"></span>
-          </div>
-        </div>
+const Bar = ({ className = "" }) => (
+  <div className={`rounded animate-pulse-slow ${className}`} />
+);
 
-        {/* Personal Details */}
-        <div className="flex flex-col md:px-10  py-4 px-4">
-          <div className="flex items-center relative mb-4">
-            <div className="h-8 w-8 bg-gray-200 rounded-full animate-pulse mr-2"></div>
-            <div className="h-5 w-34 bg-gray-400 rounded-md animate-pulse mb-1"></div>
-          </div>
-          <div className="flex grid grid-cols-3 w-full items-center justify-between">
-            {/* Legal First Name */}
-            <div className="flex flex-col col-span-1 mb-4">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-            {/* Date of Birth */}
-            <div className="flex flex-col col-span-1 mb-4">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-            <div className="flex flex-col col-span-1 mb-4">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-          </div>
+// One label + value pair, same size as <Field>
+const FieldBar = ({ w = "w-28", full }) => (
+  <div className={`flex flex-col gap-2 ${full ? "sm:col-span-2" : ""}`}>
+    <Bar className="w-20 h-2.5 bg-gray-200" />
+    <Bar className={`${w} h-4 bg-gray-300`} />
+  </div>
+);
+
+// Card with a header (title + right-hand action) and a 2-column field grid
+const CardBar = ({ titleW, actionW = "w-10", children }) => (
+  <div className="mt-3.5 bg-white border border-gray-200 rounded-xl">
+    <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+      <Bar className={`${titleW} h-4 bg-gray-300`} />
+      <Bar className={`${actionW} h-3.5 bg-gray-200`} />
+    </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5 p-6">{children}</div>
+  </div>
+);
+
+const UserProfileSkeleton = () => (
+  <div className="mt-15 max-w-4xl mx-auto px-4 pt-8 pb-16" aria-busy="true">
+    <span className="sr-only" role="status">Loading profile…</span>
+
+    <div aria-hidden="true">
+      {/* Title + subtitle */}
+      <Bar className="w-28 h-7 bg-gray-300" />
+      <Bar className="mt-3 w-64 max-w-full h-4 bg-gray-200" />
+
+      {/* Identity card */}
+      <div className="mt-6 bg-white border border-gray-200 rounded-xl p-6 flex flex-wrap items-center gap-4 md:gap-5">
+        <Bar className="w-15 h-15 shrink-0 rounded-full bg-gray-300" />
+        <div className="flex-1 min-w-0 flex flex-col gap-2">
+          <Bar className="w-40 h-5 bg-gray-300" />
+          <Bar className="w-52 max-w-full h-3.5 bg-gray-200" />
         </div>
-        {/*  Contact Information */}
-        <div className="flex flex-col md:px-10 py-4 px-4">
-          <div className="flex items-center relative mb-4">
-            <div className="h-8 w-8 bg-gray-200 rounded-full animate-pulse mr-2"></div>
-            <div className="h-5 w-40 bg-gray-400 rounded-md animate-pulse mb-1"></div>
-            <div className=" right-0 top-0 absolute h-5 w-10 bg-blue-200 rounded-md animate-pulse mb-1"></div>
-          </div>
-          {/* Phone Number & Postal code */}
-          <div className="flex w-full grid grid-cols-3 mb-4 ">
-            {/* Phone Number */}
-            <div className="flex flex-col ">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-            {/* Postal Code */}
-            <div className="flex flex-col ">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-          </div>
-
-          {/* Street Address*/}
-          <div className="w-full flex flex-col mb-4 tracking-wider">
-            <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-45 bg-gray-400 rounded-md animate-pulse"></div>
-          </div>
-          {/* City, Country, State/Province */}
-          <div className="flex grid grid-cols-3 mb-4 w-full items-center justify-between">
-            <div className="flex flex-col ">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-
-            {/* Country */}
-            <div className="flex flex-col">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-
-            {/* State/Province */}
-            <div className="flex flex-col">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-          </div>
-        </div>
-        {/* Financial Profile */}
-        <div className="flex flex-col md:px-10 py-4 px-4">
-          <div className="flex items-center relative mb-4 ">
-            <div className="h-8 w-8 bg-gray-200 rounded-full animate-pulse mr-2"></div>
-            <div className="h-5 w-34 bg-gray-400 rounded-md animate-pulse mb-1"></div>
-            <div className=" right-0 top-0 absolute h-5 w-10 bg-blue-200 rounded-md animate-pulse mb-1"></div>
-          </div>
-          <div className="flex grid grid-cols-3 mb-4 w-full items-center">
-            {/* Employment Status */}
-            <div className="flex flex-col text-left">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-            {/* Source of wealth */}
-            <div className="flex flex-col text-left">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-            {/* Tax ID / SSN */}
-            <div className="flex flex-col text-left">
-              <div className="h-3 md:h-4 w-15 bg-gray-200 rounded-md animate-pulse mb-2"></div>
-              <div className="h-4 md:h-5 w-25 bg-gray-400 rounded-md animate-pulse"></div>
-            </div>
-          </div>
+        <div className="flex flex-col gap-2 sm:items-end">
+          <Bar className="w-32 h-7 rounded-full bg-gray-200" />
+          <Bar className="w-28 h-3 bg-gray-200" />
         </div>
       </div>
+
+      {/* Personal details */}
+      <CardBar titleW="w-32" actionW="w-36">
+        <FieldBar w="w-36" />
+        <FieldBar w="w-24" />
+      </CardBar>
+
+      {/* Contact */}
+      <CardBar titleW="w-20">
+        <FieldBar w="w-28" />
+        <FieldBar w="w-16" />
+        <FieldBar w="w-72 max-w-full" full />
+        <FieldBar w="w-24" />
+        <FieldBar w="w-24" />
+      </CardBar>
+
+      {/* Financial profile */}
+      <CardBar titleW="w-36">
+        <FieldBar w="w-24" />
+        <FieldBar w="w-20" />
+        <FieldBar w="w-16" full />
+      </CardBar>
     </div>
-  );
-};
+  </div>
+);
 
 export default UserProfileSkeleton;
