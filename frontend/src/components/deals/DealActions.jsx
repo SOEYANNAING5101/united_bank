@@ -19,9 +19,6 @@ const STYLES = {
 };
 
 const DealActions = ({ deal, myRole, allowedActions, accounts }) => {
-  // console.log("deal", deal);
-  // console.log("allowedActions", allowedActions);
-  // console.log("accounts", accounts);
 
   const [copied, setCopied] = useState(false);
   const [payAccountId, setPayAccountId] = useState(

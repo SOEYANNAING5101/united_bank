@@ -2,7 +2,7 @@ import { useUser } from "@clerk/clerk-react";
 import { useDashboard } from "@/hooks/useDashboard";
 import { usePageState } from "@/hooks/usePageState";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, ChevronRight } from "lucide-react";
+import { Plus, ChevronRight, ShieldCheck } from "lucide-react";
 import DashboardSkeleton from "@/components/skeleton/DashboardSkeleton";
 import BalancePanel from "@/components/dashboard/BalancePanel";
 import EscrowPanel from "@/components/dashboard/EscrowPanel";
@@ -13,7 +13,7 @@ const Dashboard = () => {
   const { user } = useUser();
   const navigate = useNavigate();
   const { data: dashboardData, isLoading } = useDashboard();
-  const {state,  accounts, role } = usePageState();
+  const { state, accounts, role } = usePageState();
   // Calculate the time of the day
   const today = new Date();
   const currentHour = today.getHours();
@@ -110,30 +110,50 @@ const Dashboard = () => {
         <div className="lg:col-span-3">
           <RecentActivity />
         </div>
-        <div className="lg:col-span-2 block border border-gray-300 bg-white rounded-lg px-6 py-5 flex flex-col">
-          <span className="text-xs text-gray-400 uppercase font-semibold mb-4">
-            Move Money
-          </span>
-          <Link
-            to="/transfer"
-            className="text-sm text-gray-900 flex items-center justify-between py-2"
-          >
-            Deposit <ChevronRight className="text-gray-500" size={15} />
-          </Link>
-          <div className="border-t border-gray-200 w-full"></div>
-          <Link
-            to="/transfer"
-            className="text-sm text-gray-900 flex items-center justify-between py-2"
-          >
-            Transfer <ChevronRight className="text-gray-500" size={15} />
-          </Link>
-          <div className="border-t border-gray-200 w-full"></div>
-          <Link
-            to="/transfer"
-            className="text-sm text-gray-900 flex items-center justify-between py-2"
-          >
-            Withdraw <ChevronRight className="text-gray-500" size={15} />
-          </Link>
+        <div className="lg:col-span-2 flex flex-col gap-4">
+          <div className="border border-gray-300 bg-white rounded-lg px-6 py-5">
+            <span className="block text-xs text-gray-400 uppercase font-semibold mb-2">
+              Move Money
+            </span>
+            {[
+              ["Deposit", "deposit"],
+              ["Transfer", "transfer"],
+              ["Withdraw", "withdraw"],
+              ["Send to someone", "send"],
+            ].map(([label, tab]) => (
+              <Link
+                key={tab}
+                to={`/transfer?tab=${tab}`}
+                className="text-sm text-gray-900 flex items-center justify-between py-3 border-t border-gray-200 first-of-type:border-t-0 hover:bg-gray-50"
+              >
+                {label} <ChevronRight className="text-gray-400" size={15} />
+              </Link>
+            ))}
+          </div>
+          <div className="rounded-lg border border-gray-300 bg-gray-50 px-6 py-5">
+            <p className="text-xs font-semibold text-gray-900 uppercase">
+              Test mode
+            </p>
+            <p className="mt-1 text-xs text-gray-500 leading-relaxed">
+              No real money moves. Deposit with any future date and any CVC.
+            </p>
+            <div className="mt-3 flex flex-col gap-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono font-semibold text-gray-900">
+                  4000 0000 0000 0077
+                </span>
+                <span className="text-gray-900">Instant transfer</span>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-mono font-semibold text-gray-900">
+                  4242 4242 4242 4242
+                </span>
+                <span className="text-gray-900">
+                  Normal transfer (7 waiting days)
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

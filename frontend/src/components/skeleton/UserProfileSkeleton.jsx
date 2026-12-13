@@ -22,7 +22,7 @@ const CardBar = ({ titleW, actionW = "w-10", children }) => (
 );
 
 const UserProfileSkeleton = () => (
-  <div className="mt-15 max-w-4xl mx-auto px-4 pt-8 pb-16" aria-busy="true">
+  <div className="mt-15 max-w-7xl mx-auto px-4 pt-8 pb-16" aria-busy="true">
     <span className="sr-only" role="status">Loading profile…</span>
 
     <div aria-hidden="true">

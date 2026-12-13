@@ -27,7 +27,7 @@ const historyParams = z.object({
 })
 
 const historyQuery  = z.object({
-    month:z.string({error:"Month must look like 2026-11"}).refine(isMonth,{error:"Month must look like 2026-11"}),
+    month:z.string({error:"Month must look like 2026-11"}).refine(isMonth,{error:"Month must look like 2026-11"}).optional(),
     page:z.coerce.number(ERROR_PAGE).int(ERROR_PAGE).min(1,ERROR_PAGE).max(1000,ERROR_PAGE).default(1),
     filter:z.enum(['all','money_in','money_out'],{error:"Filter must be all, money_in or money_out"}).default("all")
 })

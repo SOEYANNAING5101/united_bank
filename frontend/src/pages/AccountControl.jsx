@@ -6,13 +6,17 @@ import PageError from "@/components/ui/PageError";
 import SetupChecklist from "@/components/ui/SetupCheckList";
 import AccountsTable from "@/components/accounts/AccountsTable";
 import AccountsCard from "@/components/accounts/AccountsCard";
+import { useDashboard } from "@/hooks/useDashboard";
 import { money } from "@/lib/dealDisplay";
 
 const TITLE = "Accounts";
 const SUBTITLE = "Your accounts, balances and transfer limits.";
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const AccountControl = () => {
   const { state, accounts, retry } = usePageState();
   const navigate = useNavigate();
+  const { data: dash } = useDashboard();
+  const escrow = dash?.data?.escrow;
 
   if (state === "LOADING") {
     return <AccountControlSkeleton />;
@@ -97,7 +101,7 @@ const AccountControl = () => {
         </div>
       </div>
       {/* Balance */}
-      <div className="border border-gray-300 bg-white rounded-lg px-6 py-5">
+      {/* <div className="border border-gray-300 bg-white rounded-lg px-6 py-5">
         <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
           Available across {accounts.length}{" "}
           {accounts.length === 1 ? "account" : "accounts"}
@@ -105,6 +109,63 @@ const AccountControl = () => {
         <p className="mt-2 text-gray-900 font-bold tracking-wide leading-none text-xl md:text-2xl">
           {money(total)}
         </p>
+      </div> */}
+      <div className="border border-gray-300 bg-white rounded-lg px-6 py-5">
+        <div className="flex items-start justify-between gap-6">
+          <div>
+            <p className="text-xs text-gray-400 uppercase font-semibold">
+              Available across {accounts.length} account
+              {accounts.length === 1 ? "" : "s"}
+            </p>
+            <p className="mt-1 text-2xl md:text-3xl font-bold text-gray-900">
+              {money(total)}
+            </p>
+          </div>
+          {escrow?.total > 0 && (
+            <div className="text-right">
+              <p className="text-xs text-gray-400 uppercase font-semibold">
+                In escrow
+              </p>
+              <p className="mt-1 text-lg md:text-xl font-semibold text-gray-900">
+                {money(escrow.total)}
+              </p>
+              <p className="text-[11px] text-gray-500">
+                locked in {escrow.activeCount} deal
+                {escrow.activeCount === 1 ? "" : "s"}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* split bar */}
+        <div className="mt-4 h-1.5 flex gap-1">
+          {accounts.map((a, i) => (
+            <div
+              key={a.account_id}
+              className={`rounded-full ${i === 0 ? "bg-slate-900" : "bg-slate-400"}`}
+              style={{
+                width:
+                  total > 0 ? `${(Number(a.balance) / total) * 100}%` : "0%",
+              }}
+            />
+          ))}
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1">
+          {accounts.map((a, i) => (
+            <span
+              key={a.account_id}
+              className="flex items-center gap-1.5 text-xs text-gray-500"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${i === 0 ? "bg-slate-900" : "bg-slate-400"}`}
+              />
+              {cap(a.account_type)}{" "}
+              <span className="font-semibold text-gray-900">
+                {money(a.balance)}
+              </span>
+            </span>
+          ))}
+        </div>
       </div>
       {/* Desktop */}
       <div className="hidden md:block">

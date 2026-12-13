@@ -4,7 +4,7 @@ export const sgMonth = (d = new Date()) =>
 export const sgDay = (d = new Date()) =>
   new Date(d).toLocaleDateString("en-CA", { timeZone: SG });
 export const sgTime = (ts) =>
-  new Date(ts).toLocaleDateString("en-SG", {
+  new Date(ts).toLocaleTimeString("en-SG", {
     hour: "numeric",
     minute: "2-digit",
     timeZone: SG,
