@@ -1,27 +1,48 @@
 import { NavLink } from "react-router-dom";
-import { LayoutDashboard, ArrowRightLeft, Wallet,Receipt } from "lucide-react";
+import {
+  LayoutDashboard,
+  ArrowRightLeft,
+  Wallet,
+  CircleDollarSign,
+} from "lucide-react";
+import useProfileStatus from "@/hooks/useProfileStatus";
+
+const TABS = [
+  { to: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+  { to: "/deals", label: "Deals", Icon: CircleDollarSign },
+  { to: "/transfer", label: "Transfers", Icon: ArrowRightLeft },
+  { to: "/account-control", label: "Accounts", Icon: Wallet },
+];
+
 const BottomNav = () => {
-  const navLinkStyles = ({ isActive }) => 
-    `flex items-center justify-center w-full h-full p-2  transition-colors 
-    ${isActive ? "border-blue-600 text-blue-600"
-        :"border-gray-600 text-gray-600"}`
-    ;
+  const { data: profileStatus } = useProfileStatus();
+  if (profileStatus?.role === "ADMIN") return null;
   return (
-    <div className="md:hidden flex justify-between items-center w-full fixed bottom-0 bg-white rounded-lg px-6 py-3 gap-2 border-t border-gray-200 z-30">
-      <NavLink to='/dashboard' className={navLinkStyles}>
-        <LayoutDashboard size={24}/>
-      </NavLink>
-      <NavLink to="/transfer" className={navLinkStyles}>
-        <ArrowRightLeft size={24}/>
-      </NavLink>
-      <NavLink to="/account-control" className={navLinkStyles}>
-        <Wallet size={24}/>
-      </NavLink>
-      <NavLink to="/dashboard" className={navLinkStyles}>
-        <Receipt size={24}/>
-      </NavLink>
-    </div>
+    <nav className="md:hidden fixed bottom-0 w-full z-30 bg-white border-t border-gray-300">
+      <div className="flex">
+        {TABS.map(({ to, label, Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            className={({ isActive }) =>
+              `flex-1 flex flex-col items-center gap-1 pt-2.5 pb-2 text-[11px] transition-colors duration-200 ${
+                isActive
+                  ? "text-blue-700 font-semibold"
+                  : "text-gray-500 font-medium"
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                <Icon size={22} strokeWidth={isActive ? 2.2 : 1.8} />
+                {label}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
   );
 };
 
-export default BottomNav
+export default BottomNav;

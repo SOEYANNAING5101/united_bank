@@ -1,7 +1,7 @@
-import { Pencil, Lock, Check } from "lucide-react";
+import { Pencil, Lock, LogOut } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Toaster } from "react-hot-toast";
-import { useUser } from "@clerk/clerk-react";
+import { useUser, useClerk } from "@clerk/clerk-react";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import UserBaseModal from "@/components/profile/UserBaseModal";
@@ -52,8 +52,9 @@ export default UserProfilePage;
 
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
-const PageShell = ({ children }) => (
-  <div className="mt-15 max-w-7xl mx-auto px-4 pt-8 pb-16">
+const PageShell = ({ children }) => {
+  const { signOut } = useClerk();
+  return(<div className="mt-15 max-w-7xl mx-auto px-4 pt-8 pb-20">
     <h1 className="text-2xl md:text-[28px] font-semibold tracking-tight text-gray-900">
       Profile
     </h1>
@@ -61,8 +62,15 @@ const PageShell = ({ children }) => (
       Your details, as they appear on your accounts.
     </p>
     <div className="mt-6">{children}</div>
-  </div>
-);
+    <button
+      onClick={() => signOut({ redirectUrl: "/" })}
+      className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
+    >
+      <LogOut size={20} strokeWidth={2.5} />
+      <span>Logout</span>
+    </button>
+  </div>)
+};
 
 const Field = ({ label, value, full }) => (
   <div className={`min-w-0 ${full ? "sm:col-span-2" : ""}`}>
