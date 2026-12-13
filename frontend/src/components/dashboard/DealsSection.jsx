@@ -61,7 +61,7 @@ const DealsSection = ({ dealStats, needsYou = [] }) => {
               <p
                 className={`text-[11px] md:text-xs ${empty ? "text-gray-400" : "text-gray-500"}`}
               >
-                {empty ? zero : `${stat.amount} ${suffix}`}
+                {empty ? zero : `${money(stat.amount)} ${suffix}`}
               </p>
             </div>
           );

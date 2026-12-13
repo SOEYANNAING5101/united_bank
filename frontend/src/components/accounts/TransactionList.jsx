@@ -11,7 +11,7 @@ const FILTERS = [
 ];
 const afterColon = (s = "") =>
   s.includes(": ") ? s.split(": ").slice(1).join(": ") : s;
-const describe = (t) => {
+export const describe = (t) => {
   const out = Number(t.amount) < 0;
   switch (t.transaction_type) {
     case "EXTERNAL_DEPOSIT":
@@ -41,6 +41,26 @@ const describe = (t) => {
     default:
       return { title: t.description || "Transaction", sub: null };
   }
+};
+export const TransactionRow = ({ t, showDay = false, className = "px-6 py-4" }) => {
+  const amount = Number(t.amount);
+  const { title, sub } = describe(t);
+  const when = showDay
+    ? `${dayHeading(sgDay(t.created_at))} · ${sgTime(t.created_at)}`
+    : sgTime(t.created_at);
+  return (
+    <div className={`flex items-center justify-between gap-3 border-t border-gray-300 first:border-t-0 ${className}`}>
+      <div className="flex flex-col gap-1 flex-1 min-w-0">
+        <p className="text-sm text-gray-900 font-semibold truncate">{title}</p>
+        <p className="text-xs text-gray-500 truncate">
+          {[when, sub].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+      <p className="shrink-0 whitespace-nowrap text-gray-900 font-semibold text-sm">
+        {amount > 0 ? "+" : "−"} {money(Math.abs(amount))}
+      </p>
+    </div>
+  );
 };
 
 const TransactionList = ({ account_id, month, netByDay }) => {
@@ -128,30 +148,9 @@ const TransactionList = ({ account_id, month, netByDay }) => {
                   )}
                 </div>
                 {/* Lists */}
-                {g.items.map((t) => {
-                  const amount = Number(t.amount);
-                  const { title, sub } = describe(t);
-                  return (
-                    <div
-                      key={t.transaction_id}
-                      className="flex items-center justify-between gap-3 px-6 py-4 border-t border-gray-300 first:border-t-0"
-                    >
-                      <div className="flex flex-col gap-1 flex-1 min-w-0">
-                        <p className="text-sm text-gray-900 font-semibold truncate">
-                          {title}
-                        </p>
-                        <p className="text-xs text-gray-500 truncate">
-                          {[sub, sgTime(t.created_at)]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </p>
-                      </div>
-                      <p className="shrink-0 whitespace-nowrap text-gray-900 font-semibold text-sm">
-                        {amount > 0 ? "+" : "-"} {money(Math.abs(amount))}
-                      </p>
-                    </div>
-                  );
-                })}
+                {g.items.map((t) => (
+                   <TransactionRow key={t.transaction_id} t={t} />
+                ))}
               </div>
             );
           })}

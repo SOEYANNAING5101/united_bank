@@ -16,6 +16,7 @@ import { Analytics } from "@vercel/analytics/react";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import DealDetail from "./pages/DealDetail";
 import AdminDisputeLists from "./pages/AdminDisputeLists";
+import Transactions from "@/pages/Transactions";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
@@ -55,7 +56,7 @@ function App() {
           {/* Signed in + unverified*/}
           <Route
             element={
-              <ProtectedRoute >
+              <ProtectedRoute>
                 <AppLayout />
               </ProtectedRoute>
             }
@@ -92,6 +93,7 @@ function App() {
               element={<AccountDetails />}
             />
             <Route path="open-account" element={<OpenNewAccount />} />
+            <Route path="transactions" element={<Transactions />}/>
           </Route>
           {/* Catch bad urls */}
           <Route path="*" element={<Navigate to="/" />} />

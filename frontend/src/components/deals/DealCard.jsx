@@ -33,9 +33,9 @@ const DealCard = ({ deal }) => {
           <p className=" font-semibold text-gray-900">
             ${deal?.amount}
           </p>
-          <p className="px-1 rounded-full border border-gray-200 bg-gray-100 text-[11px] font-semibold text-gray-500">
+          <span className="inline-block px-2 py-0.5 rounded-full border border-gray-200 bg-gray-100 text-[11px] font-semibold text-gray-500">
             {deal?.status}
-          </p>
+          </span>
         </div>
       </div>
 

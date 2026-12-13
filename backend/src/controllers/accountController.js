@@ -184,8 +184,8 @@ const getTransactionHistory = async (req, res) => {
     let queryParams = [];
     let paramCount = 1;
     if (account_id === "all") {
-      queryStr += ` WHERE a.user_id= $${paramCount++} AND TO_CHAR(t.created_at AT TIME ZONE 'Asia/Singapore', 'YYYY-MM') = $${paramCount++}`;
-      queryParams.push(user_id, month);
+      queryStr += ` WHERE a.user_id= $${paramCount++}`;
+      queryParams.push(user_id);
     } else {
       const accCheck = await pool.query(
         `SELECT account_id FROM accounts WHERE user_id = $1 and account_id = $2`,
@@ -196,8 +196,12 @@ const getTransactionHistory = async (req, res) => {
           .status(404)
           .json({ message: "Account not found or access denied" });
       }
-      queryStr += ` WHERE t.account_id= $${paramCount++} AND a.user_id = $${paramCount++} AND TO_CHAR(t.created_at AT TIME ZONE 'Asia/Singapore', 'YYYY-MM') = $${paramCount++}`;
-      queryParams.push(account_id, user_id, month);
+      queryStr += ` WHERE t.account_id= $${paramCount++} AND a.user_id = $${paramCount++}`;
+      queryParams.push(account_id, user_id);
+    }
+    if (month) {
+      queryStr += ` AND TO_CHAR(t.created_at AT TIME ZONE 'Asia/Singapore', 'YYYY-MM') = $${paramCount++}`;
+      queryParams.push(month);
     }
     if (filter == "money_in") {
       queryStr += ` AND t.amount > 0 `;

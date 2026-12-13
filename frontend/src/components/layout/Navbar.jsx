@@ -89,13 +89,13 @@ const Navbar = () => {
         {/* Bank Name */}
         <Link
           to="/dashboard"
-          className="text-2xl font-bold ml-4 text-blue-700 cursor-pointer"
+          className="text-2xl font-bold  text-blue-700 cursor-pointer"
         >
          Vouch
         </Link>
 
         {/* Tab Buttons */}
-        <div className="hidden items-center gap-6 md:flex text-gray-600 ">
+        <div className="hidden gap-6 md:flex items-center text-gray-600 ">
           {profileStatus=== undefined ? null :profileStatus.role === "ADMIN" ? (
             <NavLink
               to="/dispute-lists"
