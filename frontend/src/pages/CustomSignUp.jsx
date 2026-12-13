@@ -351,7 +351,7 @@ const CustomSignUp = () => {
             </div>
             <button
               disabled={isSubmitting}
-              className={`bg-blue-700 w-full py-2 text-xs text-white rounded-md mb-4 transition-all duration-300 active:scale-95 ${
+              className={`bg-blue-700 w-full py-3 text-xs text-white rounded-md mb-4 transition-all duration-300 active:scale-95 ${
                 isSubmitting
                   ? "cursor-not-allowed scale-100"
                   : "cursor-pointer hover:bg-blue-800"

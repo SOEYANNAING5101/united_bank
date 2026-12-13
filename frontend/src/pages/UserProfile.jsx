@@ -54,22 +54,24 @@ const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
 const PageShell = ({ children }) => {
   const { signOut } = useClerk();
-  return(<div className="mt-15 max-w-7xl mx-auto px-4 pt-8 pb-20">
-    <h1 className="text-2xl md:text-[28px] font-semibold tracking-tight text-gray-900">
-      Profile
-    </h1>
-    <p className="mt-1.5 text-[15px] text-gray-600">
-      Your details, as they appear on your accounts.
-    </p>
-    <div className="mt-6">{children}</div>
-    <button
-      onClick={() => signOut({ redirectUrl: "/" })}
-      className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
-    >
-      <LogOut size={20} strokeWidth={2.5} />
-      <span>Logout</span>
-    </button>
-  </div>)
+  return (
+    <div className="mt-15 max-w-7xl mx-auto px-4 pt-8 pb-20">
+      <div className="flex flex-col w-full items-start gap-1 mb-2">
+        <p className="md:text-2xl text-xl font-semibold">Profile</p>
+        <p className="text-gray-500 text-xs md:text-sm ">
+         Your details, as they appear on your accounts.
+        </p>
+      </div>
+      <div className="mt-6">{children}</div>
+      <button
+        onClick={() => signOut({ redirectUrl: "/" })}
+        className="mt-4 w-full inline-flex items-center justify-center gap-2 rounded-md border border-red-200 bg-white px-5 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 cursor-pointer"
+      >
+        <LogOut size={20} strokeWidth={2.5} />
+        <span>Logout</span>
+      </button>
+    </div>
+  );
 };
 
 const Field = ({ label, value, full }) => (
@@ -129,7 +131,7 @@ const IdentityCard = ({ verified, name, initials }) => {
   const fallback = initials || user?.username?.[0]?.toUpperCase() || "?";
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-wrap items-center gap-4 md:gap-5">
+    <div className="bg-white border border-gray-200 rounded-lg p-6 flex flex-col md:flex-row flex-wrap items-left md:items-center gap-4 md:gap-5">
       <input
         type="file"
         ref={fileInputRef}
