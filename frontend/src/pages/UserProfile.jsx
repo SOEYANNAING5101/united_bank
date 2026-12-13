@@ -53,7 +53,7 @@ export default UserProfilePage;
 const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : "");
 
 const PageShell = ({ children }) => (
-  <div className="mt-15 max-w-7xl mx-auto px-4 pt-8 pb-16">
+  <div className="mt-15 max-w-7xl mx-auto px-4 pt-8 pb-20">
     <h1 className="text-2xl md:text-[28px] font-semibold tracking-tight text-gray-900">
       Profile
     </h1>
