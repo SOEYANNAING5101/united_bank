@@ -5,6 +5,7 @@ import {
   FileText,
   LogOut,
   HelpCircle,
+  Receipt,
 } from "lucide-react";
 import { useUser, useClerk } from "@clerk/clerk-react";
 import { useState, useEffect, useRef } from "react";
@@ -24,10 +25,10 @@ const Avatar = ({ user, size = "w-8 h-8" }) =>
     </span>
   );
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [touchStart, setTouchStart] = useState(null);
-  const [touchEnd, setTouchEnd] = useState(null);
-  const minSwipeDistance = 50;
+  // const [isOpen, setIsOpen] = useState(false);
+  // const [touchStart, setTouchStart] = useState(null);
+  // const [touchEnd, setTouchEnd] = useState(null);
+  // const minSwipeDistance = 50;
   const { data: profileStatus } = useProfileStatus();
 
   // Profile Icon Modal
@@ -36,22 +37,22 @@ const Navbar = () => {
 
   const { user } = useUser();
   const { signOut } = useClerk();
-  const onTouchStart = (e) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-  const onTouchMove = (e) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-  const onTouchEnd = () => {
-    if (!touchEnd || !touchStart) return;
-    const distance = touchStart - touchEnd;
-    const rightSwipe = distance < -minSwipeDistance;
+  // const onTouchStart = (e) => {
+  //   setTouchEnd(null);
+  //   setTouchStart(e.targetTouches[0].clientX);
+  // };
+  // const onTouchMove = (e) => {
+  //   setTouchEnd(e.targetTouches[0].clientX);
+  // };
+  // const onTouchEnd = () => {
+  //   if (!touchEnd || !touchStart) return;
+  //   const distance = touchStart - touchEnd;
+  //   const rightSwipe = distance < -minSwipeDistance;
 
-    if (rightSwipe) {
-      setIsOpen(false);
-    }
-  };
+  //   if (rightSwipe) {
+  //     setIsOpen(false);
+  //   }
+  // };
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -80,12 +81,12 @@ const Navbar = () => {
     }`;
 
   // Menu Bar for mobile
-  const mobileNavLinkStyles = ({ isActive }) =>
-    `flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${
-      isActive
-        ? "bg-blue-50 text-blue-600 font-bold"
-        : "text-gray-600 hover:bg-gray-50 hover:text-blue-100 transition-colors hover:bg-blue-150 "
-    }`;
+  // const mobileNavLinkStyles = ({ isActive }) =>
+  //   `flex items-center gap-3 p-3 rounded-xl transition-all duration-200 ${
+  //     isActive
+  //       ? "bg-blue-50 text-blue-600 font-bold"
+  //       : "text-gray-600 hover:bg-gray-50 hover:text-blue-100 transition-colors hover:bg-blue-150 "
+  //   }`;
   return (
     <header className="fixed top-0 left-0 w-full z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto h-15 px-4 flex items-center justify-between">
@@ -167,27 +168,34 @@ const Navbar = () => {
                   </span>
                 </Link>
                 <div className=" border-b border-t border-gray-200">
-                  {/* Settings */}
                   <Link
+                    to="/transactions"
+                    className={` flex gap-2 items-center px-5 py-4 text-xs text-gray-700 hover:bg-gray-50`}
+                  >
+                    <Receipt size={20} strokeWidth={2.5} />
+                    <span>Transactions</span>
+                  </Link>
+                  {/* Settings */}
+                  {/* <Link
                     className={` flex gap-2 items-center px-5 py-4 text-xs text-gray-700 hover:bg-gray-50`}
                   >
                     <Settings size={20} strokeWidth={2.5} />
                     <span>Settings</span>
-                  </Link>
+                  </Link> */}
                   {/* Document & Statements */}
-                  <Link
+                  {/* <Link
                     className={` flex gap-2 items-center px-5 py-4 text-xs text-gray-700 hover:bg-gray-50`}
                   >
                     <FileText size={20} strokeWidth={2.5} />
                     <span>Document & Statements</span>
-                  </Link>
+                  </Link> */}
                   {/* Help & Support */}
-                  <Link
+                  {/* <Link
                     className={` flex gap-2 items-center px-5 py-4 text-xs text-gray-700 hover:bg-gray-50`}
                   >
                     <HelpCircle size={20} strokeWidth={2.5} />
                     <span>Help & Support</span>
-                  </Link>
+                  </Link> */}
                 </div>
                 <button
                   onClick={() => signOut()}
@@ -200,22 +208,30 @@ const Navbar = () => {
             )}
           </div>
 
+          {/* Mobile: avatar goes straight to the profile page */}
+          <Link
+            to="/user-profile"
+            aria-label="Your profile"
+            className="md:hidden rounded-full focus:outline-none focus:ring-2 focus:ring-blue-700 focus:ring-offset-2"
+          >
+            <Avatar user={user} />
+          </Link>
           {/* Menu button for mobile version */}
-          <button
+          {/* <button
             onClick={() => setIsOpen(true)}
             className="md:hidden text-gray-600 hover:text-blue-600 hover:border"
           >
             <Menu size={20} />
-          </button>
-          {/* Dark Overlay */}
-          <div
+          </button> */}
+
+          {/* <div
             onClick={() => setIsOpen(false)}
             className={`md:hidden fixed inset-0 z-40 bg-black/60 ${
               isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
             }`}
-          ></div>
+          ></div> */}
           {/* Mobile Menu Slide Bar */}
-          <div
+          {/* <div
             onTouchStart={onTouchStart}
             onTouchMove={onTouchMove}
             onTouchEnd={onTouchEnd}
@@ -245,7 +261,7 @@ const Navbar = () => {
                 </div>
               </div>
             </Link>
-            {/* Side Navbar for mobile version */}
+            
             <div className="p-2 flex flex-col justify-center items-left gap-3 overflow-y-auto">
               <NavLink
                 to="document"
@@ -287,7 +303,7 @@ const Navbar = () => {
                 <span>Logout</span>
               </button>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </header>
