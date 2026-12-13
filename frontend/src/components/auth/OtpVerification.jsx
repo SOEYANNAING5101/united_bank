@@ -76,7 +76,7 @@ const OtpVerification = ({
   };
 
   return (
-    <div className="animate-fade-in bg-white rounded-2xl md:p-10 shadow-md p-8 flex flex-col items-center justify-center">
+    <div className="animate-fade-in bg-white rounded-lg border border-gray-300 md:p-10 shadow-md p-8 flex flex-col items-center justify-center">
       <div className="w-16 h-16  rounded-full bg-blue-50 flex items-center justify-center mb-5">
         <ShieldCheck size={28} className="text-blue-600" />
       </div>
@@ -118,12 +118,12 @@ const OtpVerification = ({
           <span className="text-[10px] text-red-600  mb-6">{error}</span>
         )}
 
-        <span className="text-gray-700 text-sm">Didn't receive the code?</span>
+        <span className="text-gray-700 text-xs">Didn't receive the code?</span>
         <button
           onClick={handleResend}
           type="button"
           disabled={resendTimer > 0}
-          className={` font-semibold   mb-6 ${
+          className={` font-semibold text-sm mb-6 ${
             resendTimer > 0
               ? "text-gray-200 cursor-not-allowed"
               : "text-blue-700 hover:text-blue-900  cursor-pointer"
@@ -134,7 +134,7 @@ const OtpVerification = ({
         <button
           type="submit"
           disabled={isSubmitting}
-          className={`bg-blue-700  w-full p-4 text-white rounded-lg mb-6 transition-all duration-300 active:scale-95 shadow-md ${
+          className={`bg-blue-700  w-full p-3 text-white rounded-lg mb-6 transition-all duration-300 active:scale-95 shadow-md ${
             isSubmitting
               ? "cursor-not-allowed scale-100"
               : "cursor-pointer hover:bg-blue-800"
