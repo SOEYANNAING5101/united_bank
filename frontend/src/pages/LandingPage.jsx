@@ -1,34 +1,38 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Minus, Plus,X } from "lucide-react";
+import { Minus, Plus, X } from "lucide-react";
 const TABS = [
   {
     key: "deals",
     label: "Deals",
     title: "Deals",
     body: "Every deal you're in — buying, selling, or settled. Filter by status, search by name, open any one to see its full timeline.",
-    placeholder: "[ screenshot: deals list page ]",
+    img: "/screenshots/deals.webp",
+    alt: "Deals list with deals in different stages",
   },
   {
     key: "accounts",
     label: "Accounts",
     title: "Accounts",
-    body: "Multiple accounts per user: Savings, Current, Escrow. Each with its own balance, transaction log, and transfer limits.",
-    placeholder: "[ screenshot: accounts page ]",
+    body: "A checking and a saving account, each with its own balance, monthly history and transfer limits.",
+    img: "/screenshots/accounts.webp",
+    alt: "Accounts page with total balance and both accounts",
   },
   {
     key: "transfers",
     label: "Transfers",
     title: "Transfers",
     body: "Move money between your own accounts, send to another user, deposit by card, or withdraw to your linked bank.",
-    placeholder: "[ screenshot: transfers page ]",
+    img: "/screenshots/transfers.webp",
+    alt: "Send money form with a verified recipient",
   },
   {
     key: "disputes",
     label: "Disputes",
     title: "Disputes",
     body: "Admin-only. A queue of frozen deals waiting for human review, with full context on both sides so a decision can be made.",
-    placeholder: "[ screenshot: admin dispute queue ]",
+    img: "/screenshots/disputes.webp",
+    alt: "Admin dispute queue",
   },
 ];
 const EXIT_PATHS = [
@@ -84,7 +88,7 @@ const LandingPage = () => {
   const [activeTab, setActiveTab] = useState("deals");
   const tab = TABS.find((a) => a.key === activeTab);
   const [openFaq, setOpenFaq] = useState(null);
-  const [isVideoModalOpen,setIsVideoModalOpen] = useState(false)
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   return (
     <div className="bg-white">
       {/* Nav */}
@@ -97,7 +101,7 @@ const LandingPage = () => {
                 href="#how"
                 className="text-gray-500 text-sm hover:text-gray-900 transition-all duration-200"
               >
-                How to works
+                How it works
               </a>
               <a
                 href="#safety"
@@ -151,7 +155,7 @@ const LandingPage = () => {
               </Link>
               <button
                 type="button"
-                onClick={()=>setIsVideoModalOpen(true)}
+                onClick={() => setIsVideoModalOpen(true)}
                 className="border border-gray-200 bg-white hover:bg-gray-50 text-gray-900 rounded-md text-xs p-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-gray-500"
               >
                 Watch demo
@@ -161,9 +165,12 @@ const LandingPage = () => {
               Stripe test mode . no real money moves
             </span>
           </div>
-          <div className="border border-gray-200 rounded-2xl bg-white min-h-[320px] md:min-h-[380px] flex items-center justify-center text-xs text-gray-400">
-            [ hero visual — escrow diagram ]
-          </div>
+
+          <img
+            src="/hero-escrow.svg"
+            alt="The buyer pays into Vouch escrow, the seller ships, the buyer confirms, and the money is released to the seller"
+            className="w-full h-auto"
+          />
         </div>
       </section>
       <div className="h-px bg-gray-100" />
@@ -299,8 +306,14 @@ const LandingPage = () => {
                 {tab.body}
               </p>
             </div>
-            <div className="bg-black col-span-2 border border-dashed border-gray-300 rounded-2xl min-h-[320px] md:min-h-[420px] flex items-center justify-center text-xs text-gray-500">
-              {tab.placeholder}
+            <div className="md:col-span-2 rounded-lg border border-gray-200 bg-white overflow-hidden shadow-sm">
+              <img
+                key={tab.key}
+                src={tab.img}
+                alt={tab.alt}
+                loading="lazy"
+                className="block w-full h-auto"
+              />
             </div>
           </div>
         </div>
@@ -328,11 +341,14 @@ const LandingPage = () => {
             WHO
           </div>
           <div className="col-span-4 text-gray-400 font-semibold tracking-wide text-xs uppercase">
-            WHAT HAPEENS
+            WHAT HAPPENS
           </div>
         </div>
         {EXIT_PATHS.map((e) => (
-          <div key={e.name} className="border-b border-gray-200 md:grid md:grid-cols-12 md:gap-6 px-1 py-3">
+          <div
+            key={e.name}
+            className="border-b border-gray-200 md:grid md:grid-cols-12 md:gap-6 px-1 py-3"
+          >
             <div
               key={e.name}
               className="col-span-2 text-gray-900 font-semibold tracking-wide text-xs uppercase"
@@ -340,15 +356,21 @@ const LandingPage = () => {
               {e.name}
             </div>
             <div className="col-span-3 text-gray-700 text-[11px] md:text-xs">
-              <span className="md:hidden text-[10px] font-bold tracking-widest uppercase text-gray-400 mr-2">When</span>
+              <span className="md:hidden text-[10px] font-bold tracking-widest uppercase text-gray-400 mr-2">
+                When
+              </span>
               {e.when}
             </div>
             <div className="col-span-3 text-gray-700 text-[11px] md:text-xs">
-              <span className="md:hidden text-[10px] font-bold tracking-widest uppercase text-gray-400 mr-2">Who</span>
+              <span className="md:hidden text-[10px] font-bold tracking-widest uppercase text-gray-400 mr-2">
+                Who
+              </span>
               {e.who}
             </div>
             <div className="col-span-4 text-gray-700 text-[11px] md:text-xs">
-              <span className="md:hidden text-[10px] font-bold tracking-widest uppercase text-gray-400 mr-2">What happens</span>
+              <span className="md:hidden text-[10px] font-bold tracking-widest uppercase text-gray-400 mr-2">
+                What happens
+              </span>
               {e.what}
             </div>
           </div>
@@ -406,7 +428,7 @@ const LandingPage = () => {
           {FAQS.map((item, idx) => {
             const open = openFaq === idx;
             return (
-              <div  key={idx} className=" border-b border-gray-200 ">
+              <div key={idx} className=" border-b border-gray-200 ">
                 <button
                   onClick={() => setOpenFaq(open ? null : idx)}
                   className="w-full py-5 cursor-pointer flex justify-between items-center text-left transition-all duration-200 "
@@ -524,33 +546,49 @@ const LandingPage = () => {
           Vouch
         </p>
         <div className=" mx-auto max-w-6xl px-6 md:px-8 flex flex-col md:flex-row md:items-center justify-between">
-          <span className="text-gray-400 tracking-wide text-xs font-semibold">&copy; 2026 Vouch . Portfolio demo</span>
-          <span className="text-gray-400 tracking-wide text-xs font-semibold">Stripe test mode . No real money moves</span>
+          <span className="text-gray-400 tracking-wide text-xs font-semibold">
+            &copy; 2026 Vouch . Portfolio demo
+          </span>
+          <span className="text-gray-400 tracking-wide text-xs font-semibold">
+            Stripe test mode . No real money moves
+          </span>
         </div>
       </footer>
       {/* Demo video modal */}
-      <div className={`z-60 fixed inset-0 flex items-center justify-center p-4 md:p-0 transition-all duration-200 ${
-        isVideoModalOpen
-        ?"opacity-100 visible"
-        :"opacity-0 invisible pointer-events-none"
-      }`}>
-        <div onClick={()=>setIsVideoModalOpen(false)} className="absolute bg-black/50 inset-0"/>
-        <div className={`relative bg-white rounded-xl w-full max-w-4xl p-2 md:p-4 aspect-video transition-all duration-200`}>
+      <div
+        className={`z-60 fixed inset-0 flex items-center justify-center p-4 md:p-0 transition-all duration-200 ${
+          isVideoModalOpen
+            ? "opacity-100 visible"
+            : "opacity-0 invisible pointer-events-none"
+        }`}
+      >
+        <div
+          onClick={() => setIsVideoModalOpen(false)}
+          className="absolute bg-black/50 inset-0"
+        />
+        <div
+          className={`relative bg-white rounded-xl w-full max-w-4xl p-2 md:p-4 aspect-video transition-all duration-200`}
+        >
           <button
-          aria-label="Close video" 
-          className="absolute right-0 -top-10 text-gray-200 cursor-pointer transition-all duration-200"
-          onClick={()=>setIsVideoModalOpen(false)}>
+            aria-label="Close video"
+            className="absolute right-0 -top-10 text-gray-200 cursor-pointer transition-all duration-200"
+            onClick={() => setIsVideoModalOpen(false)}
+          >
             <X />
           </button>
           {isVideoModalOpen && (
             <div className="w-full h-full rounded-lg overflow-hidden bg-white origin-bottom-left transition-all duration-200">
-              <video controls autoPlay muted className="h-full w-full object-cover">
+              <video
+                controls
+                autoPlay
+                muted
+                className="h-full w-full object-cover"
+              >
                 <source src="/demo_video.mp4" type="video/mp4"></source>
               </video>
-              </div>
+            </div>
           )}
         </div>
-
       </div>
     </div>
   );

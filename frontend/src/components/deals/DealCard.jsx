@@ -8,6 +8,7 @@ import {
 } from "@/lib/dealDisplay";
 import {Link} from 'react-router-dom'
 import {Dot}  from 'lucide-react'
+import { money} from '@/lib/dealDisplay'
 const DealCard = ({ deal }) => {
     const action = needActions(deal.status,deal.myRole);
     const time = timeClause(deal);
@@ -31,7 +32,7 @@ const DealCard = ({ deal }) => {
         </div>
         <div className="text-right shrink-0">
           <p className=" font-semibold text-gray-900">
-            ${deal?.amount}
+            {money(deal?.amount)}
           </p>
           <span className="inline-block px-2 py-0.5 rounded-full border border-gray-200 bg-gray-100 text-[11px] font-semibold text-gray-500">
             {deal?.status}

@@ -1,13 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  X,
-  ShieldCheck,
-  Check,
-  Copy,
-  ArrowRight,
-  Plus,
-} from "lucide-react";
+import { X, ShieldCheck, Check, Copy, ArrowRight, Plus } from "lucide-react";
+import { money } from '@/lib/dealDisplay'
 
 import CustomDropdown2 from "@/components/ui/CustomDropdown2";
 import { dealRef } from "@/lib/dealDisplay";
@@ -95,10 +89,6 @@ const CreateDealModal = ({ isOpen, onClose }) => {
             {/* Header */}
             <div className="flex items-center justify-between p-6">
               <div className="flex flex-col gap-1">
-                <div className="rounded-md bg-blue-100 p-2 w-10 h-10 flex items-center justify-center">
-                  <Check className=" text-blue-700" />
-                </div>
-
                 <span className="text-gray-800 md:text-lg font-bold">
                   Deal created
                 </span>
@@ -107,7 +97,7 @@ const CreateDealModal = ({ isOpen, onClose }) => {
                 </span>
               </div>
               <button
-                className="mt-2 p-3 right-3 text-gray-400 hover:text-gray-800 hover:bg-gray-100 rounded-full transition-colors z-10 cursor-pointer"
+                className="p-2 text-gray-400 hover:text-gray-800 hover:bg-gray-100 rounded-full transition-colors z-10 cursor-pointer"
                 onClick={close}
               >
                 <X size={18} />
@@ -121,11 +111,11 @@ const CreateDealModal = ({ isOpen, onClose }) => {
                   <h1 className="text-sm">{created?.title || "Deal Title"}</h1>
                   <div className="text-gray-500 text-[11px]">
                     <span>{dealRef(created.deal_id) || "Deal Id"}</span>
-                    {" . "}
+                    {" · "}
                     {created.delivery_type === "POST" ? "Shipping" : "Meet-up"}
                   </div>
                 </div>
-                <p className="font-semibold">${created.amount}</p>
+                <p className="font-semibold">{money(created.amount)}</p>
               </div>
               {/* Link */}
               <div className="flex flex-col gap-1 mt-4">
@@ -152,7 +142,7 @@ const CreateDealModal = ({ isOpen, onClose }) => {
               </div>
             </div>
             {/* Footer */}
-            <div className="p-6 flex items-center justify-between">
+            <div className="p-6 flex justify-end">
               <Link
                 to={`/deals/${created.deal_id}`}
                 onClick={close}
@@ -161,12 +151,6 @@ const CreateDealModal = ({ isOpen, onClose }) => {
                 View Deal
                 <ArrowRight size={18} />
               </Link>
-              <button
-                onClick={close}
-                className="border border-gray-300 bg-white hover:bg-gray-50 text-gray-500 rounded-md text-xs p-2 cursor-pointer focus:outline-none focus:ring-1 focus:ring-gray-500"
-              >
-                Done
-              </button>
             </div>
           </>
         ) : (
