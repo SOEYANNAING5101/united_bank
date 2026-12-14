@@ -10,6 +10,7 @@ import { useState } from "react";
 import { Check, Copy, Plus } from "lucide-react";
 import CustomDropdown2 from "@/components/ui/CustomDropdown2";
 import { useDealAction } from "@/hooks/useDealActions";
+import {money } from "@/lib/dealDisplay";
 
 const base =
   "w-full rounded-md text-xs cursor-pointer px-3 py-2 font-semibold transition-all duration-200";
@@ -89,14 +90,13 @@ const DealActions = ({ deal, myRole, allowedActions, accounts }) => {
           <div className="flex flex-col gap-2 mt-4">
             <Link
               to="/open-account"
-              onClick={close}
               className="flex items-center justify-center mt-3 gap-2 bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs font-semibold text-white rounded-md cursor-pointer transition-all duration-200"
             >
               <Plus size={15} />
               <span>Open an account</span>
             </Link>
             <span className="text-gray-500 text-[11px] leading-relaxed max-w-xs text-start">
-              You need a active Vouch account to receive your payout when a deal
+              You need an active Vouch account to receive your payout when a deal
               completes.
             </span>
           </div>
@@ -115,7 +115,7 @@ const DealActions = ({ deal, myRole, allowedActions, accounts }) => {
               onClick={() => run("pay", { buyer_account_id: payAccountId })}
               className="flex shrink-0 items-center justify-center gap-2 bg-blue-700 hover:bg-blue-800 px-3 py-2 text-xs font-semibold text-white rounded-md cursor-pointer transition-all duration-200"
             >
-              {dealAction.isPending ? "Paying... " : `Pay $ ${deal.amount}`}
+              {dealAction.isPending ? "Paying... " : `Pay ${money(deal.amount)}`}
             </button>
           </div>
         ))}
