@@ -5,6 +5,7 @@ export function useDeal(id){
     return useQuery({
         queryKey:["deal",id],
         queryFn:()=>api(`/api/deals/${id}`),
-        enabled:!!id
+        enabled:!!id,
+        retry:(count,err)=>![400,404].includes(err.status) && count<2
     })
 }

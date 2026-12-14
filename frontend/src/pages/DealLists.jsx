@@ -5,6 +5,8 @@ import { useState, useEffect } from "react";
 import DealCard from "@/components/deals/DealCard";
 import CreateDealModal from "@/components/deals/CreateDealModal";
 import CustomDropdown2 from "@/components/ui/CustomDropdown2";
+import DealListSkeleton from "@/components/skeleton/DealListSkeleton";
+import ErrorState from "@/components/ui/ErrorState";
 
 const ROLE_OPTIONS = [
   { label: "All Deals", value: "all" },
@@ -41,13 +43,14 @@ const DealLists = () => {
   // create button
   const [showCreate, setShowCreate] = useState(false);
 
-  const { deals, totalPages, total, isLoading, isError } = useDeals({
-    page,
-    status,
-    role,
-    sort,
-    search,
-  });
+  const { deals, totalPages, total, isLoading, isError, isFetching, refetch } =
+    useDeals({
+      page,
+      status,
+      role,
+      sort,
+      search,
+    });
   const start = total === 0 ? 0 : (page - 1) * 10 + 1;
   const end = Math.min(page * 10, total);
 
@@ -58,8 +61,6 @@ const DealLists = () => {
     }, 300);
     return () => clearTimeout(t);
   }, [searchInput]);
-  // Loading state needed
-  // Error state needed
 
   return (
     <div className="w-full max-w-7xl mx-auto p-4 pb-20 mt-10 md:mt-15">
@@ -134,14 +135,20 @@ const DealLists = () => {
         </div>
       </div>
       {isError ? (
-        <p className="text-red-600 py-4">Failed to load deals.</p>
+        <div className="py-4">
+          <ErrorState
+            variant="offline"
+            title="We couldn't load your deals"
+            message="This is usually a connection hiccup on our side. Your money is safe and nothing has moved."
+            primary={{ label: "Try again", onClick: () => refetch() }}
+            secondary={{ label: "Back to dashboard", to: "/dashboard" }}
+          />
+        </div>
       ) : isLoading ? (
-        <p className="text-gray-500 py-4 flex items-center justify-center">
-          Loading deals…
-        </p>
+        <DealListSkeleton />
       ) : deals.length === 0 ? (
         isFiltered ? (
-          <div className="flex flex-col items-center justify-center py-16">
+          <div className="flex flex-col items-center justify-center h-full min-h-[50vh]">
             <h1>No deals match your filters</h1>
             <span className="text-gray-500 text-xs">
               Try a different status, or clear your search
@@ -155,16 +162,17 @@ const DealLists = () => {
             </button>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center py-16">
+          <div className="flex flex-col items-center justify-center h-full min-h-[50vh]">
             <Handshake className="text-blue-700 mt-4 mb-5" size={25} />
             <h1>No deals yet</h1>
             <span className="text-gray-500 text-xs leading-relaxed max-w-sm text-center">
-              Create a deal, share the link with your buyer, and get paid safely.
+              Create a deal, share the link with your buyer, and get paid
+              safely.
             </span>
             <span className="text-gray-500 text-xs leading-relaxed max-w-sm text-center">
               The money stays in escrow until they confirm the item arrived.
             </span>
-            
+
             <button
               type="button"
               onClick={() => setShowCreate(true)}
@@ -184,7 +192,7 @@ const DealLists = () => {
       )}
 
       {/* Page Navigation */}
-      {total > 0 && (
+      {total > 0 && !isError && (
         <>
           <div className="border-t border-gray-300 w-full mt-3 mb-2"></div>
           <div className="flex flex-wrap items-center justify-between">
@@ -196,7 +204,7 @@ const DealLists = () => {
                 <button
                   onClick={() => setPage((p) => p - 1)}
                   disabled={page <= 1}
-                  className="borde border-gray-300 text-[11px] text-gray-700  bg-white rounded-md px-3 py-1 cursor-pointer transition-all duration-200 enabled:hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
+                  className="border border-gray-300 text-[11px] text-gray-700  bg-white rounded-md px-3 py-1 cursor-pointer transition-all duration-200 enabled:hover:bg-gray-50 disabled:cursor-not-allowed disabled:text-gray-400"
                 >
                   {`< Prev`}
                 </button>

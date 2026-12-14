@@ -7,6 +7,8 @@ import AdminActions from "@/components/admin/AdminActions";
 import { daysSince, money } from "@/lib/dealDisplay";
 import DealActions from "@/components/deals/DealActions";
 import { useDeal } from "@/hooks/useDeal";
+import DealDetailSkeleton from "@/components/skeleton/DealDetailSkeleton";
+import ErrorState from "@/components/ui/ErrorState";
 
 import {
   dealRef,
@@ -19,12 +21,42 @@ import {
 const DealDetail = () => {
   const [copiedId, setCopiedId] = useState(null);
   const { id } = useParams();
-  const { data, isLoading, isError } = useDeal(id);
+  const { data, isLoading, isError, refetch, error } = useDeal(id);
   const { data: accounts = [] } = useAccounts();
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
-  if (isLoading) return <div className="mt-15">Loading…</div>;
-  if (isError) return <div className="mt-15">Error</div>;
+  if (isLoading) return <DealDetailSkeleton />;
+  if (isError) {
+    const notFound = [400, 404].includes(error?.status);
+    return (
+      <div className="w-full max-w-7xl mx-auto p-4 pb-20 mt-15 flex flex-col gap-2">
+        <Link
+          to="/deals"
+          className="w-fit text-gray-500 text-sm font-semibold flex items-center gap-1 hover:text-gray-600 transition-all duration-200"
+        >
+          <ChevronLeft size={18} />
+          Back to deals
+        </Link>
+        {notFound ? (
+          <ErrorState
+            variant="notFound"
+            title="Deal not found"
+            message="This deal doesn't exist, or you're not part of it. Check the link you were sent."
+            primary={{ label: "Back to deals", to: "/deals" }}
+            secondary={{ label: "Go to dashboard", to: "/dashboard" }}
+          />
+        ) : (
+          <ErrorState
+            variant="offline"
+            title="We couldn't load this deal"
+            message="This is usually a connection hiccup on our side. Your money is safe and nothing has moved."
+            primary={{ label: "Try again", onClick: () => refetch() }}
+            secondary={{ label: "Back to deals", to: "/deals" }}
+          />
+        )}
+      </div>
+    );
+  }
 
   const { deal, myRole, deal_events } = data;
 
@@ -85,7 +117,7 @@ const DealDetail = () => {
   return (
     <div className="w-full max-w-7xl mx-auto p-4 pb-20 mt-15 flex flex-col gap-2">
       <Link
-        className="text-gray-500 text-sm font-semibold flex items-center gap-1 cursor-pointer hover:text-gray-600 transition-all duration-200"
+        className="w-fit text-gray-500 text-sm font-semibold flex items-center gap-1 cursor-pointer hover:text-gray-600 transition-all duration-200"
         to={isAdmin ? "/dispute-lists" : "/deals"}
       >
         <ChevronLeft size={18} />

@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
-import { useState } from "react";
-import { Minus, Plus, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Minus, Plus, X, Maximize2 } from "lucide-react";
 const TABS = [
   {
     key: "deals",
@@ -84,8 +84,52 @@ const FAQS = [
     a: "In a dedicated escrow account, separate from either user's own balances. It moves out only on release (to the seller) or refund (back to the buyer).",
   },
 ];
+const STEPS = [
+  {
+    t: "Create a deal",
+    d: "Set the price, delivery method, and deadline. Share the link.",
+    img: "/screenshots/step-1.webp",
+    alt: "Deal created, with a shareable link",
+  },
+  {
+    t: "Buyer pays into escrow",
+    d: "Whoever opens the link and pays becomes the buyer. Funds sit with Vouch, not with you.",
+    img: "/screenshots/step-2.webp",
+    alt: "Buyer's view of the deal with the pay button",
+  },
+  {
+    t: "Seller ships",
+    d: "Mark the deal shipped and add tracking. Buyer sees the timeline update instantly.",
+    img: "/screenshots/step-3.webp",
+    alt: "Seller's view of a funded deal with Mark as shipped",
+  },
+  {
+    t: "Buyer confirms, money releases",
+    d: "Once delivery is confirmed, the funds move to the seller's account.",
+    img: "/screenshots/step-4.webp",
+    alt: "Completed deal with the money released to the seller",
+  },
+];
 const LandingPage = () => {
   const [activeTab, setActiveTab] = useState("deals");
+  const [activeStep, setActiveStep] = useState(0);
+  const [zoom, setZoom] = useState(null);
+  useEffect(() => {
+    STEPS.forEach((s) => {
+      const img = new Image();
+      img.src = s.img;
+    });
+  }, []);
+  useEffect(() => {
+    if (!zoom) return;
+    const onKey = (e) => e.key === "Escape" && setZoom(null);
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [zoom]);
   const tab = TABS.find((a) => a.key === activeTab);
   const [openFaq, setOpenFaq] = useState(null);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
@@ -94,7 +138,7 @@ const LandingPage = () => {
       {/* Nav */}
       <header className=" border-b border-gray-200">
         <div className="flex items-center justify-between max-w-6xl mx-auto px-6 md:px-8 h-16">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-10">
             <span className="text-blue-700 font-semibold text-lg">Vouch</span>
             <nav className="hidden md:flex gap-7">
               <a
@@ -224,54 +268,70 @@ const LandingPage = () => {
           Every deal follows the same path. Each move is visible to both sides,
           in real time.
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 py-8">
-          <div className="flex flex-col gap-5">
-            {[
-              {
-                n: 1,
-                t: "Create a deal",
-                d: "Set the price, delivery method, and deadline. Share the link.",
-                accent: false,
-              },
-              {
-                n: 2,
-                t: "Buyer pays into escrow",
-                d: "Whoever opens the link and pays becomes the buyer. Funds sit with Vouch, not with you.",
-                accent: false,
-              },
-              {
-                n: 3,
-                t: "Seller ships",
-                d: "Mark the deal shipped and add tracking. Buyer sees the timeline update instantly.",
-                accent: false,
-              },
-              {
-                n: 4,
-                t: "Buyer confirms, money releases",
-                d: "Once delivery is confirmed, the funds move to the seller's account.",
-                accent: true,
-              },
-            ].map((s) => (
-              <div key={s.n} className="flex gap-4">
-                <div
-                  className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white ${
-                    s.accent ? "bg-blue-700" : "bg-gray-900"
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-10 py-8 items-start">
+          <div className="flex flex-col md:col-span-2 gap-2">
+            {STEPS.map((s, i) => {
+              const on = activeStep === i;
+              return (
+                <button
+                  key={s.t}
+                  onClick={() => setActiveStep(i)}
+                  aria-pressed={on}
+                  type="button"
+                  className={`text-left flex gap-4 p-4 border-l-2 rounded-r-lg transition-colors duration-200 cursor-pointer ${
+                    on
+                      ? "border-blue-700 bg-gray-50"
+                      : "border-transparent hover:bg-gray-50 hover:border-gray-300"
                   }`}
                 >
-                  {s.n}
-                </div>
-                <div className="pt-0.5">
-                  <div className="text-base font-semibold">{s.t}</div>
-                  <p className="mt-1.5 text-sm text-gray-500 leading-relaxed">
-                    {s.d}
-                  </p>
-                </div>
-              </div>
-            ))}
+                  <span
+                    className={`shrink-0 w-8 h-8 rounded-full text-xs flex items-center justify-center p-2 ${
+                      on
+                        ? "bg-blue-700 text-white"
+                        : "bg-gray-100 text-gray-500"
+                    }`}
+                  >
+                    {i + 1}
+                  </span>
+                  <span className="pt-1">
+                    <span
+                      className={`block text-base font-semibold ${
+                        on ? "text-gray-900" : "text-gray-500"
+                      }`}
+                    >
+                      {s.t}
+                    </span>
+                    <span
+                      className={`hidden md:block text-sm leading-relaxed mt-1.5 ${
+                        on ? "text-gray-600" : "text-gray-400"
+                      }`}
+                    >
+                      {s.d}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="border border-dashed border-gray-300 rounded-2xl bg-gray-50 min-h-[320px] md:min-h-[420px] flex items-center justify-center text-xs text-gray-500">
-            [ screenshot: deal detail page with live timeline ]
+          <div className="md:col-span-3 ">
+            <button
+              type="button"
+              onClick={() => setZoom(STEPS[activeStep])}
+              aria-label="Enlarge screenshot"
+              className="group relative block w-full rounded-lg border border-gray-300 bg-white overflow-hidden cursor-zoom-in"
+            >
+              <img
+                key={activeStep}
+                src={STEPS[activeStep].img}
+                alt={STEPS[activeStep].alt}
+                loading="lazy"
+                className="block w-full h-auto animate-fade-in motion-reduce:animate-none"
+              />
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md bg-gray-900/80 text-xs px-2 py-1 text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                <Maximize2 size={12} /> Enlarge
+              </span>
+            </button>
           </div>
         </div>
       </section>
@@ -300,21 +360,30 @@ const LandingPage = () => {
             ))}
           </div>
           <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-10">
-            <div className="md:col-span-1">
+            <div className="md:col-span-1 animate-fade-in motion-reduce:animate-none">
               <p className="text-sm font-semibold">{tab.title}</p>
               <p className="mt-1.5 text-sm text-gray-500 leading-relaxed">
                 {tab.body}
               </p>
             </div>
-            <div className="md:col-span-2 rounded-lg border border-gray-200 bg-white overflow-hidden shadow-sm">
+
+            <button
+              type="button"
+              onClick={() => setZoom(tab)}
+              aria-label="Enlarge screenshot"
+              className="md:col-span-2 group relative block w-full rounded-lg border border-gray-300 bg-white overflow-hidden shadow-sm cursor-zoom-in"
+            >
               <img
                 key={tab.key}
                 src={tab.img}
                 alt={tab.alt}
                 loading="lazy"
-                className="block w-full h-auto"
+                className="block w-full h-auto animate-fade-in motion-reduce:animate-none"
               />
-            </div>
+              <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-md bg-gray-900/80 text-xs px-2 py-1 text-white opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                <Maximize2 size={12} /> Enlarge
+              </span>
+            </button>
           </div>
         </div>
       </section>
@@ -349,10 +418,7 @@ const LandingPage = () => {
             key={e.name}
             className="border-b border-gray-200 md:grid md:grid-cols-12 md:gap-6 px-1 py-3"
           >
-            <div
-              key={e.name}
-              className="col-span-2 text-gray-900 font-semibold tracking-wide text-xs uppercase"
-            >
+            <div className="col-span-2 text-gray-900 font-semibold tracking-wide text-xs uppercase">
               {e.name}
             </div>
             <div className="col-span-3 text-gray-700 text-[11px] md:text-xs">
@@ -470,90 +536,134 @@ const LandingPage = () => {
           </div>
         </div>
       </section>
-      {/* Footer */}
-      <footer className="border-t border-gray-200 py-16 md:pt-14 md:pb-10">
-        <div className="mx-auto max-w-6xl bg-white px-6 md:px-8 pb-12 gap-4 md:gap-8 border-b border-gray-200 grid grid-cols-1 md:grid-cols-5">
-          <div className="md:col-span-2">
-            <h2 className="text-blue-700 text-xl md:text-2xl font-bold tracking-tight">
-              Vouch
-            </h2>
-            <p className="mt-2 text-gray-500 text-xs md:text-sm leading-relaxed max-w-lg">
-              Escrow for deals between strangers.
-            </p>
-          </div>
-          <div className="md:col-span-1">
-            <h2 className="col-span-2 text-gray-900 font-semibold tracking-wide text-xs md:mb-3">
-              Product
-            </h2>
-            <div className="flex flex-col md:gap-1 col-span-2 ">
-              <a
-                href="#how"
-                className="text-gray-500 tracking-wide text-xs hover:text-gray-900 transition-all duration-200"
-              >
-                How it works
-              </a>
-              <a
-                href="#safety"
-                className="text-gray-500 tracking-wide text-xs hover:text-gray-900 transition-all duration-200"
-              >
-                Safety
-              </a>
-              <a
-                href="#faq"
-                className="text-gray-500 tracking-wide text-xs hover:text-gray-900 transition-all duration-200"
-              >
-                FAQ
-              </a>
+      
+      {/* <footer className="border-t border-gray-200 py-16 md:pt-14 md:pb-10 bg-blue-700">
+        <div className="mx-auto max-w-6xl px-6 md:px-8">
+          <div className="flex flex-col md:flex-row md:justify-between gap-10 pb-12 border-b border-gray-200">
+           
+            <div>
+              <p className="text-blue-700 text-xl md:text-2xl font-bold tracking-tight">
+                Vouch
+              </p>
+              <p className="mt-2 text-gray-500 text-sm leading-relaxed max-w-xs">
+                Escrow for deals between strangers.
+              </p>
             </div>
-          </div>
-          <div className="md:col-span-1">
-            <h2 className="col-span-2 text-gray-900 font-semibold tracking-wide text-xs mb-3">
-              About
-            </h2>
-            <div className="flex flex-col md:gap-1 col-span-2 text-gray-500 tracking-wide text-xs">
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                title="GitHub"
-                href="https://github.com/SOEYANNAING5101"
-                className="flex flex-col gap-1 col-span-2 text-gray-500 tracking-wide text-xs transition-all duration-200"
-              >
-                GitHub
-              </a>
-              <a
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Email"
-                href="mailto:soeyannaing5101@gmail.com"
-                className="flex flex-col gap-1 col-span-2 text-gray-500 tracking-wide text-xs transition-all duration-200"
-              >
-                Email
-              </a>
-            </div>
-          </div>
-          <div className="md:col-span-1">
-            <h2 className="col-span-2 text-gray-900 font-semibold tracking-wide text-xs mb-3">
-              Legal
-            </h2>
-            <div className="flex flex-col md:gap-1 col-span-2 text-gray-500 tracking-wide text-xs">
-              <span>Terms</span>
-              <span>Privacy</span>
+
+           
+            <div className="flex gap-16">
+              <div>
+                <p className="text-sm font-semibold text-gray-200 mb-3">
+                  Product
+                </p>
+                <div className="flex flex-col gap-2 text-sm">
+                  <a
+                    href="#how"
+                    className="text-gray-300 hover:text-gray-100 transition-colors"
+                  >
+                    How it works
+                  </a>
+                  <a
+                    href="#safety"
+                    className="text-gray-100 hover:text-gray-100 transition-colors"
+                  >
+                    Safety
+                  </a>
+                  <a
+                    href="#faq"
+                    className="text-gray-100 hover:text-gray-100 transition-colors"
+                  >
+                    FAQ
+                  </a>
+                </div>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-gray-900 mb-3">
+                  About
+                </p>
+                <div className="flex flex-col gap-2 text-sm">
+                  <a
+                    href="https://github.com/SOEYANNAING5101"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gray-600 hover:text-gray-900 transition-colors"
+                  >
+                    GitHub
+                  </a>
+                  <a
+                    href="mailto:soeyannaing5101@gmail.com"
+                    className="text-gray-600 hover:text-gray-900 transition-colors"
+                  >
+                    Email
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-        {/* LOGO */}
-        <p className="text-[80px] md:text-[160px] mx-auto max-w-6xl bg-white px-6 md:px-8 py-5 text-center text-blue-700 font-bold leading-none">
+        
+        <p className="text-[80px] md:text-[160px] mx-auto max-w-6xl  px-6 md:px-8 py-5 text-center text-white font-bold leading-none">
           Vouch
         </p>
         <div className=" mx-auto max-w-6xl px-6 md:px-8 flex flex-col md:flex-row md:items-center justify-between">
-          <span className="text-gray-400 tracking-wide text-xs font-semibold">
+          <span className="text-gray-200 tracking-wide text-xs font-semibold">
             &copy; 2026 Vouch . Portfolio demo
           </span>
-          <span className="text-gray-400 tracking-wide text-xs font-semibold">
+          <span className="text-gray-200 tracking-wide text-xs font-semibold">
             Stripe test mode . No real money moves
           </span>
         </div>
-      </footer>
+      </footer> */}
+      <footer className="relative overflow-hidden bg-blue-700 text-white">
+  {/* escrow line drawing, bottom part only */}
+  <div
+    className="absolute inset-0 bg-no-repeat bg-bottom bg-contain opacity-80 blur-[1px]" 
+    style={{ backgroundImage: "url(/footer-escrow.webp)" }}
+    aria-hidden="true"
+  />
+  <div className="relative">
+    {/* Brand + links */}
+    <div className="mx-auto max-w-6xl px-6 md:px-8 pt-14">
+      <div className="flex flex-col md:flex-row md:justify-between gap-10 pb-10 border-b border-white/20">
+        <div>
+          <p className="text-xl md:text-2xl font-bold tracking-tight">Vouch</p>
+          <p className="mt-2 text-sm text-blue-200 max-w-xs">Escrow for deals between strangers.</p>
+        </div>
+        <div className="flex gap-16">
+          <div>
+            <p className="text-sm font-semibold mb-3">Product</p>
+            <div className="flex flex-col gap-2 text-sm">
+              <a href="#how" className="text-blue-100 hover:text-white transition-colors">How it works</a>
+              <a href="#safety" className="text-blue-100 hover:text-white transition-colors">Safety</a>
+              <a href="#faq" className="text-blue-100 hover:text-white transition-colors">FAQ</a>
+            </div>
+          </div>
+          <div>
+            <p className="text-sm font-semibold mb-3">About</p>
+            <div className="flex flex-col gap-2 text-sm">
+              <a href="https://github.com/SOEYANNAING5101" target="_blank" rel="noopener noreferrer" className="text-blue-100 hover:text-white transition-colors">GitHub</a>
+              <a href="mailto:soeyannaing5101@gmail.com" className="text-blue-100 hover:text-white transition-colors">Email</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* Big wordmark */}
+    <p
+      className="mx-auto max-w-6xl px-6 md:px-8 pt-12 md:pt-16 text-center text-[88px] md:text-[200px] font-extrabold leading-[0.9] tracking-tighter"
+      aria-hidden="true"
+    >
+      Vouch
+    </p>
+
+    {/* Bottom line */}
+    <div className="mx-auto max-w-6xl px-6 md:px-8 pt-4 pb-7 flex flex-col md:flex-row md:justify-between gap-1 text-xs text-blue-200">
+      <span>&copy; 2026 Vouch, portfolio demo</span>
+      <span>Stripe test mode, no real money moves</span>
+    </div>
+  </div>
+</footer>
       {/* Demo video modal */}
       <div
         className={`z-60 fixed inset-0 flex items-center justify-center p-4 md:p-0 transition-all duration-200 ${
@@ -584,12 +694,43 @@ const LandingPage = () => {
                 muted
                 className="h-full w-full object-cover"
               >
-                <source src="/demo_video.mp4" type="video/mp4"></source>
+                {/* <source src="/demo_video.mp4" type="video/mp4"></source> */}
+                Demo video coming soon
               </video>
             </div>
           )}
         </div>
       </div>
+
+      {/* Screenshot zoom in */}
+      {zoom && (
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 md:p-8"
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoom.alt}
+        >
+          <div
+            className="absolute bg-black/90 inset-0 animate-fade-in motion-reduce:animate-none"
+            onClick={() => setZoom(null)}
+          />
+          <div className="relative w-full max-w-7xl animate-zoom-in motion-reduce:animate-none">
+            <button
+              type="button"
+              onClick={() => setZoom(null)}
+              aria-label="Close"
+              className="absolute -top-10 right-0 text-gray-200  hover:text-white cursor-pointer"
+            >
+              <X />
+            </button>
+            <img
+              src={zoom.img}
+              alt={zoom.alt}
+              className="w-full h-auto max-h-[85vh] rounded-lg object-contain bg-white"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
