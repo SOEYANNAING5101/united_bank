@@ -29,7 +29,7 @@ export function needActions(status, role) {
 }
 
 const ACTIONS = {
-  CREATED: "Waiting for a buyer to pay",
+  CREATED: { SELLER: "Waiting for a buyer to pay", VIEWER: "Pay to start this deal" },
   FUNDED: { SELLER: "You need to ship", BUYER: "Wating for seller to ship" },
   SHIPPED: {SELLER: "Shipped - awaiting delivery",BUYER: "Waiting for delivery",},
   DELIVERED: {SELLER: "Waiting buyer to confirm",BUYER: "Confirm you received it",},

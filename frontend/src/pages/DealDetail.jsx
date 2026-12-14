@@ -4,7 +4,7 @@ import { ChevronLeft, Copy, Dot, Check } from "lucide-react";
 import { EVENT_LABEL } from "@/lib/dealActions";
 import { useAccounts } from "@/hooks/useAccounts";
 import AdminActions from "@/components/admin/AdminActions";
-import { daysSince } from "@/lib/dealDisplay";
+import { daysSince, money } from "@/lib/dealDisplay";
 import DealActions from "@/components/deals/DealActions";
 import { useDeal } from "@/hooks/useDeal";
 
@@ -27,7 +27,7 @@ const DealDetail = () => {
   if (isError) return <div className="mt-15">Error</div>;
 
   const { deal, myRole, deal_events } = data;
-  
+
   const copy = async (dealId) => {
     await navigator.clipboard.writeText(dealId);
     setCopiedId(dealId);
@@ -79,6 +79,8 @@ const DealDetail = () => {
           ? "Arrange the meet-up"
           : "Waiting to meet up"
         : pharse(deal.status, myRole);
+  const FINISHED = ["RELEASED", "REFUNDED", "CANCELLED", "EXPIRED"];
+  const finished = FINISHED.includes(deal.status);
 
   return (
     <div className="w-full max-w-7xl mx-auto p-4 pb-20 mt-15 flex flex-col gap-2">
@@ -104,8 +106,7 @@ const DealDetail = () => {
                 className="flex items-center justify-center gap-1 cursor-pointer hover:text-gray-600"
               >
                 <span>{dealRef(deal.deal_id)}</span>
-                {copiedId ? <Check size={10}/> : <Copy size={10}/>}
-                
+                {copiedId ? <Check size={10} /> : <Copy size={10} />}
               </button>
 
               <Dot size={10} />
@@ -119,11 +120,11 @@ const DealDetail = () => {
               {createdDate(deal.created_at)}
             </div>
           </div>
-          <div className="flex flex-col text-right shrink-0">
-            <span className=" font-semibold text-gray-900">${deal.amount}</span>
-            <div className="flex items-center justify-center px-1 rounded-full border border-gray-200 bg-gray-100 text-[11px] font-semibold text-gray-500">
+          <div className="text-right shrink-0">
+            <p className="font-semibold text-gray-900">{money(deal.amount)}</p>
+            <p className="inline-block flex items-center justify-center px-2 py-0.5 rounded-full border border-gray-200 bg-gray-100 text-[11px] font-semibold text-gray-500">
               {deal.status}
-            </div>
+            </p>
           </div>
         </div>
 
@@ -147,7 +148,9 @@ const DealDetail = () => {
       </div>
 
       {/* Timeline & Your move & Details */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 items-start">
+      <div
+        className={`grid grid-cols-1  gap-2 items-start ${finished ? "" : "md:grid-cols-3"}`}
+      >
         <div className="flex flex-col gap-2 md:col-span-2">
           <div className=" block border border-gray-300 bg-white rounded-lg px-6 py-5">
             <h2 className="text-gray-500 text-xs font-semibold">TIMELINE</h2>
@@ -205,9 +208,7 @@ const DealDetail = () => {
                     Tracking number
                   </label>
                   <span className="text-gray-900 text-xs font-semibold">
-                    {deal.tracking_number
-                      ? deal.tracking_number
-                      : "Not added yet"}
+                    {deal.tracking_number ? deal.tracking_number : "-"}
                   </span>
                 </div>
               </div>
@@ -219,36 +220,42 @@ const DealDetail = () => {
                   </label>
                   <span className="text-gray-900 text-xs font-semibold">
                     {myRole === "SELLER"
-                      ? deal.buyer_username || "No buyer yet"
+                      ? deal.buyer_username || "-"
                       : deal.seller_username}
                   </span>
                 </div>
                 <div className="flex flex-col mt-2">
                   <label className="text-gray-500 text-xs">
-                    {isAdmin ? "Buyer" :myRole === "SELLER" ? "Payout goes to" : "Paid from"}
+                    {isAdmin
+                      ? "Buyer"
+                      : myRole === "SELLER"
+                        ? "Payout goes to"
+                        : "Paid from"}
                   </label>
                   <span className="text-gray-900 text-xs font-semibold">
                     {isAdmin
-                    ? (deal.buyer_user_name ?? 'No buyer yet')
-                  : (myAccountLabel ?? 'Not selected yet')}
+                      ? (deal.buyer_user_name ?? "-")
+                      : (myAccountLabel ?? "-")}
                   </span>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <div className="col-span-1 w-full block border border-gray-300 bg-white rounded-lg px-6 py-5">
-          {isAdmin ? (
-            <AdminActions deal={deal} />
-          ) : (
-            <DealActions
-              deal={deal}
-              myRole={myRole}
-              allowedActions={data.allowedActions}
-              accounts={accounts}
-            />
-          )}
-        </div>
+        {!finished && (
+          <div className="col-span-1 w-full h-full block border border-gray-300 bg-white rounded-lg px-6 py-5">
+            {isAdmin ? (
+              <AdminActions deal={deal} />
+            ) : (
+              <DealActions
+                deal={deal}
+                myRole={myRole}
+                allowedActions={data.allowedActions}
+                accounts={accounts}
+              />
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
