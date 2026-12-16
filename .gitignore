@@ -1,0 +1,18 @@
+# dependencies
+node_modules/
+
+# secrets / local config
+.env
+.env.local
+
+# test output
+coverage/
+
+# local tools and personal files
+*.exe
+*.docx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
